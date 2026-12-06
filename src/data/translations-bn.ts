@@ -23,6 +23,8 @@ export const BN_NAV = {
 
 export const BN_COMMON = {
   callCta: "কল করুন 01793-249305 — ২৪/৭",
+  bookNowCta: "এখনই অ্যাম্বুলেন্স বুকিং করুন",
+  bookNowShort: "বুকিং করুন",
   copyNumber: "নম্বর কপি করুন",
   copied: "কপি হয়েছে",
   shareNumber: "পরিবারের সাথে নম্বর শেয়ার করুন",

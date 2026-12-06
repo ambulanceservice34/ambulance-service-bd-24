@@ -37,6 +37,7 @@ import {
 import { BN_COMMON, BN_HOME } from "@/data/translations-bn";
 import { useLanguage } from "@/context/LanguageContext";
 import {
+  BookNowCtaButton,
   CallCtaButton,
   CopyNumberButton,
 } from "@/components/ActionButtons";
@@ -226,9 +227,10 @@ export function HomePageClient({
               <CopyNumberButton />
             </div>
 
-            {/* Primary Call CTA */}
+            {/* Dual Pill CTAs */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <CallCtaButton />
+              <BookNowCtaButton />
             </div>
 
             {/* Italic Note + Google Reviews Link */}
@@ -565,6 +567,7 @@ export function HomePageClient({
 
                 <div className="mt-9 flex flex-col items-start gap-3.5">
                   <CallCtaButton />
+                  <BookNowCtaButton variant="outline" />
                 </div>
               </div>
 

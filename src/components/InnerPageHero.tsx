@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, Headphones } from "lucide-react";
 import { SITE } from "@/data/site-data";
-import { CallCtaButton } from "./ActionButtons";
+import { BookNowCtaButton, CallCtaButton } from "./ActionButtons";
 
 interface InnerPageHeroProps {
   breadcrumb: string;
@@ -68,6 +68,7 @@ export function InnerPageHero({
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <CallCtaButton />
+                <BookNowCtaButton />
               </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/75">

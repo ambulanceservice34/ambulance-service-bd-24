@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { BLOG_GUIDES, SITE } from "@/data/site-data";
-import { CallCtaButton } from "@/components/ActionButtons";
+import { BookNowCtaButton, CallCtaButton } from "@/components/ActionButtons";
 
 export function generateStaticParams() {
   return BLOG_GUIDES.map((g) => ({ slug: g.slug }));
@@ -82,6 +82,7 @@ export default async function BlogDetailPage({
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <CallCtaButton />
+          <BookNowCtaButton href="/contact#callback" />
         </div>
       </div>
     </article>

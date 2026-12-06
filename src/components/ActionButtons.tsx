@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Copy, Phone, Share2 } from "lucide-react";
+import { ArrowRight, CalendarCheck, Check, Copy, Phone, Share2 } from "lucide-react";
 import { SITE } from "@/data/site-data";
 import { BN_COMMON } from "@/data/translations-bn";
 import { useLanguage } from "@/context/LanguageContext";
@@ -27,6 +27,46 @@ export function CallCtaButton({
       </span>
       <span className="font-phone tracking-tight">{displayLabel}</span>
       <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+    </a>
+  );
+}
+
+export function BookNowCtaButton({
+  variant = "solid",
+  href = "#callback",
+  label,
+  className = "",
+}: {
+  variant?: "solid" | "outline";
+  href?: string;
+  label?: string;
+  className?: string;
+}) {
+  const { isBn } = useLanguage();
+  const displayLabel =
+    label ?? (isBn ? BN_COMMON.bookNowCta : "Book an ambulance now");
+
+  if (variant === "outline") {
+    return (
+      <a
+        href={href}
+        className={`inline-flex items-center gap-2.5 whitespace-nowrap rounded-full border-2 border-[var(--blue)] bg-white px-6 py-3 text-sm font-bold text-[var(--blue-ink)] transition-all hover:-translate-y-0.5 hover:bg-[var(--blue)] hover:text-white ${className}`}
+      >
+        <CalendarCheck className="h-4 w-4 shrink-0" />
+        <span>{displayLabel}</span>
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={href}
+      className={`inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-[var(--blue)] py-2 pl-2 pr-5 text-[0.875rem] font-bold text-white shadow-[0_18px_36px_-12px_rgba(80,112,252,0.55)] transition-all hover:-translate-y-0.5 hover:bg-[var(--blue-ink)] sm:gap-3 sm:py-2.5 sm:pl-2.5 sm:pr-6 sm:text-base ${className}`}
+    >
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[var(--blue-ink)] sm:h-10 sm:w-10">
+        <CalendarCheck className="h-4 w-4" />
+      </span>
+      <span>{displayLabel}</span>
     </a>
   );
 }

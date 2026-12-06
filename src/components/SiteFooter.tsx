@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUp, Languages, Navigation, Phone, Star } from "lucide-react";
+import { ArrowUp, CalendarCheck, Languages, Navigation, Phone, Star } from "lucide-react";
 import { SITE } from "@/data/site-data";
 import { BN_COMMON, BN_HOME, BN_NAV } from "@/data/translations-bn";
 import { useLanguage } from "@/context/LanguageContext";
@@ -44,6 +44,15 @@ export function SiteFooter() {
               <Phone className="phone-ring-icon h-4 w-4" />
               <span>{isBn ? f.callNow : "Call now"}</span>
             </a>
+            <Link
+              href="/contact#callback"
+              className="inline-flex items-center gap-2.5 rounded-full bg-[var(--blue)] px-6 py-3.5 text-sm font-bold text-white transition-all hover:bg-[var(--blue-ink)]"
+            >
+              <CalendarCheck className="h-4 w-4" />
+              <span>
+                {isBn ? BN_COMMON.bookNowCta : "Book an ambulance now"}
+              </span>
+            </Link>
           </div>
         </div>
       </div>
