@@ -57,3 +57,11 @@ values
   ('Mahmudul Hasan', 'Gulshan, Dhaka', 'ICU Ambulance', 5, 'Called at 2 AM for my father. They told us the exact fare before sending the ICU ambulance, reached Gulshan in under 15 minutes, and the driver knew the exact Evercare emergency gate.'),
   ('Nusrat Jahan', 'Dhanmondi, Dhaka', 'AC Ambulance', 5, 'Very polite dispatcher and clean AC ambulance. No hidden charges after the trip—what they quoted on the phone was exactly what we paid.'),
   ('Kamrul Islam', 'Maghbazar to Chattogram', 'Freezer Van', 5, 'They helped us take our grandfather home to Chattogram with complete respect. Clear pricing including waiting time, and the driver was patient throughout the journey.');
+
+-- 3. Role Grants for Supabase API access
+grant usage on schema public to anon, authenticated, service_role;
+grant all on table public.callback_requests to service_role;
+grant insert on table public.callback_requests to anon, authenticated;
+grant select on table public.callback_requests to authenticated;
+grant all on table public.reviews to service_role;
+grant select on table public.reviews to anon, authenticated;
