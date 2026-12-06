@@ -3,6 +3,7 @@ import { getSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase";
 import { GoogleReviewsClient } from "./GoogleReviewsClient";
 
 async function loadReviews(): Promise<ReviewItem[]> {
+  "use cache";
   if (!isSupabaseConfigured()) {
     return FALLBACK_REVIEWS;
   }
