@@ -22,7 +22,7 @@ export function MobileBottomBar() {
         </a>
 
         <a
-          href="#callback"
+          href={SITE.phoneHref}
           className="col-span-5 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--blue)] px-3 py-3 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(80,112,252,0.5)] active:scale-[0.98]"
         >
           <CalendarCheck className="h-4 w-4 shrink-0" />

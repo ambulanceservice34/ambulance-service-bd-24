@@ -33,7 +33,7 @@ export function CallCtaButton({
 
 export function BookNowCtaButton({
   variant = "solid",
-  href = "#callback",
+  href = SITE.phoneHref,
   label,
   className = "",
 }: {

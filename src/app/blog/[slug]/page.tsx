@@ -82,7 +82,7 @@ export default async function BlogDetailPage({
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <CallCtaButton />
-          <BookNowCtaButton href="/contact#callback" />
+          <BookNowCtaButton />
         </div>
       </div>
     </article>
