@@ -1,6 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Check, Headphones } from "lucide-react";
-import { SITE } from "@/data/site-data";
+import { useCms } from "@/context/CmsContext";
 import { BookNowCtaButton, CallCtaButton } from "./ActionButtons";
 
 interface InnerPageHeroProps {
@@ -23,13 +25,16 @@ export function InnerPageHero({
   checklistTitle,
   checklist,
   checklistFooter = "Call and we help you choose.",
-  badges = [
-    SITE.hoursShort,
-    "ICU · NICU · AC · Freezer Van",
-    "Fare told before dispatch",
-  ],
+  badges,
   lang = "en",
 }: InnerPageHeroProps) {
+  const { settings } = useCms();
+  const effectiveBadges = badges || [
+    settings.hours_short_en,
+    "ICU · NICU · AC · Freezer Van",
+    "Fare told before dispatch",
+  ];
+  const phoneHref = `tel:${settings.phone_raw}`;
   return (
     <section lang={lang} className="px-3 pt-4 md:px-6 md:pt-5">
       <div className="mx-auto max-w-[1240px]">
@@ -72,7 +77,7 @@ export function InnerPageHero({
               </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/75">
-                {badges.map((item) => (
+                {effectiveBadges.map((item) => (
                   <span key={item} className="inline-flex items-center gap-1.5">
                     <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/10 text-[var(--blue-soft)]">
                       <Check className="h-2.5 w-2.5" />
@@ -113,10 +118,10 @@ export function InnerPageHero({
                     {checklistFooter}
                   </p>
                   <a
-                    href={SITE.phoneHref}
+                    href={phoneHref}
                     className="serif mt-1 block text-2xl font-semibold text-[var(--color-call)] hover:underline"
                   >
-                    {SITE.phoneDisplay}
+                    {settings.phone_display}
                   </a>
                 </div>
               </div>

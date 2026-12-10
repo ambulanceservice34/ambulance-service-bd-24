@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Fraunces, Hind_Siliguri, Archivo } from "next/font/google";
 import "./globals.css";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
-import { MobileBottomBar } from "@/components/MobileBottomBar";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { CmsProvider } from "@/context/CmsContext";
+import { PublicShell } from "@/components/PublicShell";
+import { getCmsData } from "@/lib/cms";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -28,44 +28,45 @@ const archivo = Archivo({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Ambulance Service in Dhaka: 01793-249305 | Ambulance Service BD 24",
-    template: "%s | Ambulance Service BD 24",
-  },
-  description:
-    "Fast 24/7 emergency ambulance service in Dhaka from Maghbazar. ICU, NICU, AC, Freezer Van and Inter-District Ambulance. Fare confirmed first. Call 01793-249305.",
-  keywords: [
-    "Ambulance Service in Dhaka",
-    "ICU Ambulance Dhaka",
-    "NICU Ambulance Dhaka",
-    "AC Ambulance Dhaka",
-    "Freezer Van Dhaka",
-    "Inter-District Ambulance Bangladesh",
-    "Ambulance Service BD 24",
-    "01793-249305",
-  ],
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const cms = await getCmsData();
+  return {
+    title: {
+      default: cms.settings.seo_title,
+      template: `%s | ${cms.settings.brand_name_en}`,
+    },
+    description: cms.settings.seo_description,
+    keywords: [
+      "Ambulance Service in Dhaka",
+      "ICU Ambulance Dhaka",
+      "NICU Ambulance Dhaka",
+      "AC Ambulance Dhaka",
+      "Freezer Van Dhaka",
+      "Inter-District Ambulance Bangladesh",
+      cms.settings.brand_name_en,
+      cms.settings.phone_display,
+    ],
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cms = await getCmsData();
+
   return (
     <html
       lang="en"
       className={`${fraunces.variable} ${hindSiliguri.variable} ${archivo.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-page text-body antialiased">
-        <LanguageProvider>
-          <div id="top" className="warm flex min-h-screen flex-col">
-            <SiteHeader />
-            <main className="flex-1">{children}</main>
-            <SiteFooter />
-            <MobileBottomBar />
-          </div>
-        </LanguageProvider>
+        <CmsProvider data={cms}>
+          <LanguageProvider>
+            <PublicShell>{children}</PublicShell>
+          </LanguageProvider>
+        </CmsProvider>
       </body>
     </html>
   );

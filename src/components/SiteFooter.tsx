@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { ArrowUp, CalendarCheck, Languages, Navigation, Phone, Star } from "lucide-react";
 import { SITE } from "@/data/site-data";
-import { BN_COMMON, BN_HOME, BN_NAV } from "@/data/translations-bn";
+import { BN_COMMON, BN_HOME } from "@/data/translations-bn";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCms } from "@/context/CmsContext";
 import { BrandLogo } from "./BrandLogo";
 
 export function SiteFooter() {
   const { isBn, toggleLang } = useLanguage();
+  const { settings, services } = useCms();
   const f = BN_HOME.footer;
+  const phoneHref = `tel:${settings.phone_raw}`;
 
   return (
     <footer className="site-footer mt-16 bg-[var(--ink)] pb-20 text-white md:pb-0">
@@ -24,10 +27,10 @@ export function SiteFooter() {
               </span>
             </div>
             <a
-              href={SITE.phoneHref}
+              href={phoneHref}
               className="font-phone mt-1.5 block text-4xl font-bold tracking-tight text-white transition-colors hover:text-[var(--blue-soft)] sm:text-[2.75rem]"
             >
-              {SITE.phoneDisplay}
+              {settings.phone_display}
             </a>
             <p className="mt-1 text-sm text-white/55">
               {isBn
@@ -38,14 +41,14 @@ export function SiteFooter() {
 
           <div className="flex flex-wrap items-center gap-3">
             <a
-              href={SITE.phoneHref}
+              href={phoneHref}
               className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--color-call)] px-6 py-3.5 text-sm font-bold text-white transition-all hover:bg-[var(--color-call-hover)]"
             >
               <Phone className="phone-ring-icon h-4 w-4" />
               <span>{isBn ? f.callNow : "Call now"}</span>
             </a>
             <a
-              href={SITE.phoneHref}
+              href={phoneHref}
               className="inline-flex items-center gap-2.5 rounded-full bg-[var(--blue)] px-6 py-3.5 text-sm font-bold text-white transition-all hover:bg-[var(--blue-ink)]"
             >
               <CalendarCheck className="h-4 w-4" />
@@ -65,33 +68,33 @@ export function SiteFooter() {
             <BrandLogo variant="dark" className="h-14 w-auto" />
           </Link>
           <p className="mt-4 text-sm text-white/80">
-            {isBn ? BN_COMMON.shortTagline : SITE.shortTagline}
+            {isBn ? settings.tagline_bn : settings.tagline_en}
           </p>
 
           <div className="mt-6 space-y-1 text-sm text-white/75">
             <p className="font-semibold text-white">
-              {isBn ? "অ্যাম্বুলেন্স সার্ভিস বিডি ২৪" : SITE.name}
+              {isBn ? settings.brand_name_bn : settings.brand_name_en}
             </p>
-            <p>{isBn ? BN_COMMON.address : SITE.address}</p>
+            <p>{isBn ? settings.address_bn : settings.address_en}</p>
             <p className="text-xs text-white/50">
-              Plus Code {SITE.plusCode.replace(" Dhaka", "")}
+              Plus Code {settings.plus_code.replace(" Dhaka", "")}
             </p>
             <p className="pt-2">
               <a
-                href={SITE.phoneHref}
+                href={phoneHref}
                 className="underline decoration-white/40 underline-offset-4 hover:text-white"
               >
-                {SITE.phoneDisplay}
+                {settings.phone_display}
               </a>{" "}
               <span className="text-white/50">
-                · {isBn ? BN_COMMON.hoursShort : SITE.hoursShort}
+                · {isBn ? settings.hours_short_bn : settings.hours_short_en}
               </span>
             </p>
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-5 text-xs font-medium text-white/75">
             <a
-              href={SITE.googleDirectionsUrl}
+              href={settings.google_directions_url}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
@@ -100,7 +103,7 @@ export function SiteFooter() {
               <span>{isBn ? f.directions : "Get directions"}</span>
             </a>
             <a
-              href={SITE.googleReviewsUrl}
+              href={settings.google_reviews_url}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
@@ -117,41 +120,13 @@ export function SiteFooter() {
             {isBn ? f.colServices : "Ambulance Services"}
           </h3>
           <ul className="mt-4 space-y-3 text-sm text-white/75">
-            <li>
-              <Link href="/icu-ambulance-service-dhaka" className="hover:text-white">
-                {isBn
-                  ? BN_NAV.servicesList["icu-ambulance-service-dhaka"]
-                  : "ICU ambulance in Dhaka"}
-              </Link>
-            </li>
-            <li>
-              <Link href="/nicu-ambulance-service-dhaka" className="hover:text-white">
-                {isBn
-                  ? BN_NAV.servicesList["nicu-ambulance-service-dhaka"]
-                  : "NICU ambulance for newborns"}
-              </Link>
-            </li>
-            <li>
-              <Link href="/ac-ambulance-service" className="hover:text-white">
-                {isBn
-                  ? BN_NAV.servicesList["ac-ambulance-service"]
-                  : "AC ambulance in Dhaka"}
-              </Link>
-            </li>
-            <li>
-              <Link href="/freezer-ambulance-service" className="hover:text-white">
-                {isBn
-                  ? BN_NAV.servicesList["freezer-ambulance-service"]
-                  : "Freezer van (লাশবাহী ফ্রিজিং গাড়ি)"}
-              </Link>
-            </li>
-            <li>
-              <Link href="/inter-district-ambulance-service" className="hover:text-white">
-                {isBn
-                  ? BN_NAV.servicesList["inter-district-ambulance-service"]
-                  : "Inter-District ambulance"}
-              </Link>
-            </li>
+            {services.map((svc) => (
+              <li key={svc.slug}>
+                <Link href={`/${svc.slug}`} className="hover:text-white">
+                  {isBn ? svc.title_bn : svc.title_en}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -238,6 +213,11 @@ export function SiteFooter() {
             <li>
               <Link href="/contact#callback" className="hover:text-white">
                 {isBn ? f.helpLinks.callback : "Request a call back"}
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin" className="hover:text-white">
+                {isBn ? "অ্যাডমিন প্যানেল" : "Admin panel"}
               </Link>
             </li>
             <li>

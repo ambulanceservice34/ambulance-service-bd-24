@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { ArrowRight, CalendarCheck, Check, Copy, Phone, Share2 } from "lucide-react";
-import { SITE } from "@/data/site-data";
 import { BN_COMMON } from "@/data/translations-bn";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCms } from "@/context/CmsContext";
 
 export function CallCtaButton({
   label,
@@ -14,12 +14,17 @@ export function CallCtaButton({
   className?: string;
 }) {
   const { isBn } = useLanguage();
+  const { settings } = useCms();
+  const phoneHref = `tel:${settings.phone_raw}`;
   const displayLabel =
-    label ?? (isBn ? BN_COMMON.callCta : `Call ${SITE.phoneDisplay} — 24/7`);
+    label ??
+    (isBn
+      ? `কল করুন ${settings.phone_display} — ২৪/৭`
+      : `Call ${settings.phone_display} — 24/7`);
 
   return (
     <a
-      href={SITE.phoneHref}
+      href={phoneHref}
       className={`group inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-[var(--color-call)] py-2 pl-2 pr-4 text-[0.875rem] font-bold text-white shadow-[0_18px_36px_-12px_rgba(200,16,46,0.58)] transition-all hover:-translate-y-0.5 hover:bg-[var(--color-call-hover)] sm:gap-3 sm:py-2.5 sm:pl-2.5 sm:pr-6 sm:text-base ${className}`}
     >
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[var(--color-call)] sm:h-10 sm:w-10">
@@ -33,7 +38,7 @@ export function CallCtaButton({
 
 export function BookNowCtaButton({
   variant = "solid",
-  href = SITE.phoneHref,
+  href,
   label,
   className = "",
 }: {
@@ -43,13 +48,15 @@ export function BookNowCtaButton({
   className?: string;
 }) {
   const { isBn } = useLanguage();
+  const { settings } = useCms();
+  const targetHref = href ?? `tel:${settings.phone_raw}`;
   const displayLabel =
     label ?? (isBn ? BN_COMMON.bookNowCta : "Book an ambulance now");
 
   if (variant === "outline") {
     return (
       <a
-        href={href}
+        href={targetHref}
         className={`inline-flex items-center gap-2.5 whitespace-nowrap rounded-full border-2 border-[var(--blue)] bg-white px-6 py-3 text-sm font-bold text-[var(--blue-ink)] transition-all hover:-translate-y-0.5 hover:bg-[var(--blue)] hover:text-white ${className}`}
       >
         <CalendarCheck className="h-4 w-4 shrink-0" />
@@ -60,7 +67,7 @@ export function BookNowCtaButton({
 
   return (
     <a
-      href={href}
+      href={targetHref}
       className={`inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-[var(--blue)] py-2 pl-2 pr-5 text-[0.875rem] font-bold text-white shadow-[0_18px_36px_-12px_rgba(80,112,252,0.55)] transition-all hover:-translate-y-0.5 hover:bg-[var(--blue-ink)] sm:gap-3 sm:py-2.5 sm:pl-2.5 sm:pr-6 sm:text-base ${className}`}
     >
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[var(--blue-ink)] sm:h-10 sm:w-10">
@@ -74,10 +81,11 @@ export function BookNowCtaButton({
 export function CopyNumberButton() {
   const [copied, setCopied] = useState(false);
   const { isBn } = useLanguage();
+  const { settings } = useCms();
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(SITE.phoneDisplay);
+      await navigator.clipboard.writeText(settings.phone_display);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -109,16 +117,17 @@ export function CopyNumberButton() {
 export function ShareNumberButton() {
   const [shared, setShared] = useState(false);
   const { isBn } = useLanguage();
+  const { settings } = useCms();
 
   async function handleShare() {
     const shareText = isBn
-      ? `ঢাকায় ২৪/৭ জরুরি অ্যাম্বুলেন্স সার্ভিস (অ্যাম্বুলেন্স সার্ভিস বিডি ২৪): ${SITE.phoneDisplay} — মগবাজার, ঢাকা।`
-      : `24/7 Emergency Ambulance Service in Dhaka (${SITE.name}): ${SITE.phoneDisplay} — Maghbazar, Dhaka. Fare confirmed first.`;
+      ? `ঢাকায় ২৪/৭ জরুরি অ্যাম্বুলেন্স সার্ভিস (${settings.brand_name_bn}): ${settings.phone_display} — ${settings.short_address_bn}।`
+      : `24/7 Emergency Ambulance Service in Dhaka (${settings.brand_name_en}): ${settings.phone_display} — ${settings.short_address_en}. ${settings.tagline_en}`;
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: SITE.name,
+          title: settings.brand_name_en,
           text: shareText,
           url: window.location.origin,
         });

@@ -12,21 +12,22 @@ import {
   RotateCcw,
   Star,
 } from "lucide-react";
-import { SITE } from "@/data/site-data";
-import { BN_COMMON, BN_HOME } from "@/data/translations-bn";
+import { BN_HOME } from "@/data/translations-bn";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCms } from "@/context/CmsContext";
 import { CallCtaButton } from "./ActionButtons";
 import { Bangladesh3DMap } from "./Bangladesh3DMap";
 
 export function MohakhaliMapCard() {
   const [showLiveMap, setShowLiveMap] = useState(false);
   const { isBn } = useLanguage();
+  const { settings } = useCms();
   const nap = BN_HOME.napLabels;
+  const phoneHref = `tel:${settings.phone_raw}`;
 
   return (
     <section id="contact" className="bg-[var(--page)] py-20 md:py-28">
       <div className="mx-auto max-w-[1240px] px-5 md:px-8">
-        {/* Header Row */}
         <div className="grid items-end gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <span className="eyebrow-warm">
@@ -35,7 +36,7 @@ export function MohakhaliMapCard() {
             <h2 className="mt-3 text-4xl font-semibold leading-[1.03] text-[var(--ink)] sm:text-5xl md:text-[3.5rem]">
               {isBn ? BN_HOME.sec11Title1 : "Find us in"}{" "}
               <em className="font-normal italic text-[var(--blue)]">
-                {isBn ? BN_HOME.sec11Title2 : "Maghbazar"}
+                {isBn ? BN_HOME.sec11Title2 : settings.short_address_en.split(",")[0]}
               </em>
             </h2>
           </div>
@@ -46,9 +47,7 @@ export function MohakhaliMapCard() {
           </p>
         </div>
 
-        {/* Overlapping 2-col layout */}
         <div className="relative mt-12 grid items-center gap-8 lg:grid-cols-12 lg:gap-0">
-          {/* Left Elevated Info Card */}
           <div className="pebble relative z-10 p-7 sm:p-9 lg:col-span-5 lg:-mr-10">
             <div className="divide-y divide-[var(--line)]">
               <div className="flex items-start gap-4 pb-5">
@@ -60,7 +59,7 @@ export function MohakhaliMapCard() {
                     {isBn ? nap.business : "Business"}
                   </div>
                   <div className="serif mt-0.5 text-base font-semibold text-[var(--ink)] sm:text-lg">
-                    {isBn ? "অ্যাম্বুলেন্স সার্ভিস বিডি ২৪" : SITE.name}
+                    {isBn ? settings.brand_name_bn : settings.brand_name_en}
                   </div>
                 </div>
               </div>
@@ -74,10 +73,10 @@ export function MohakhaliMapCard() {
                     {isBn ? nap.address : "Address"}
                   </div>
                   <div className="mt-0.5 text-sm font-medium text-[var(--ink)] sm:text-base">
-                    {isBn ? BN_COMMON.address : SITE.address}
+                    {isBn ? settings.address_bn : settings.address_en}
                   </div>
                   <div className="mt-0.5 text-xs text-[var(--body)]">
-                    Plus Code: {isBn ? BN_COMMON.plusCode : SITE.plusCode}
+                    Plus Code: {settings.plus_code}
                   </div>
                 </div>
               </div>
@@ -91,10 +90,10 @@ export function MohakhaliMapCard() {
                     {isBn ? nap.hotline : "24/7 Hotline"}
                   </div>
                   <a
-                    href={SITE.phoneHref}
+                    href={phoneHref}
                     className="serif mt-0.5 block text-2xl font-semibold text-[var(--color-call)] hover:underline"
                   >
-                    {SITE.phoneDisplay}
+                    {settings.phone_display}
                   </a>
                 </div>
               </div>
@@ -108,7 +107,7 @@ export function MohakhaliMapCard() {
                     {isBn ? nap.hours : "Hours"}
                   </div>
                   <div className="mt-0.5 text-sm font-medium text-[var(--ink)] sm:text-base">
-                    {isBn ? BN_COMMON.hoursFull : SITE.hours}
+                    {isBn ? settings.hours_bn : settings.hours_en}
                   </div>
                 </div>
               </div>
@@ -119,7 +118,7 @@ export function MohakhaliMapCard() {
 
               <div className="flex flex-wrap items-center gap-4">
                 <a
-                  href={SITE.googleDirectionsUrl}
+                  href={settings.google_directions_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:bg-[var(--tint)]"
@@ -128,7 +127,7 @@ export function MohakhaliMapCard() {
                   <span>{isBn ? nap.directions : "Get directions"}</span>
                 </a>
                 <a
-                  href={SITE.googleReviewsUrl}
+                  href={settings.google_reviews_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--blue-ink)] underline decoration-[var(--blue)]/40 underline-offset-4 hover:text-[var(--blue)]"
@@ -146,13 +145,12 @@ export function MohakhaliMapCard() {
             </div>
           </div>
 
-          {/* Right Map Card — 3D Bangladesh Coverage Map + Live Google Map Toggle */}
           <div className="lg:col-span-7">
             <div className="blob-a relative flex w-full flex-col items-center justify-between overflow-hidden border border-[var(--line)] bg-gradient-to-br from-white via-[#fafbff] to-[#f2f5ff] shadow-[var(--shadow-soft)] lg:min-h-[520px] lg:pl-12">
               {showLiveMap ? (
                 <div className="relative h-[520px] w-full">
                   <iframe
-                    title="Ambulance Service BD 24 — Maghbazar, Dhaka"
+                    title={`${settings.brand_name_en} — ${settings.short_address_en}`}
                     src="https://maps.google.com/maps?q=23.7494,90.4031&t=k&z=15&ie=UTF8&iwloc=&output=embed"
                     className="h-full w-full border-0"
                     loading="lazy"
@@ -173,7 +171,6 @@ export function MohakhaliMapCard() {
                     <Bangladesh3DMap />
                   </div>
 
-                  {/* Clean Bottom Action Strip */}
                   <div className="relative z-10 flex w-full flex-wrap items-center justify-center gap-4 border-t border-[var(--line)] bg-white/80 px-6 py-4 backdrop-blur-sm">
                     <button
                       type="button"
@@ -185,7 +182,7 @@ export function MohakhaliMapCard() {
                     </button>
 
                     <a
-                      href={SITE.googleMapsUrl}
+                      href={settings.google_maps_url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--blue-ink)] underline decoration-[var(--blue)]/40 underline-offset-4 hover:text-[var(--blue)]"

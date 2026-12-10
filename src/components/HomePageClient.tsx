@@ -24,18 +24,15 @@ import {
   Wind,
 } from "lucide-react";
 import {
-  AMBULANCE_SERVICES,
   DHAKA_AREAS,
   DISTRICT_ROUTES,
   EMERGENCY_CONDITIONS,
-  HOMEPAGE_FAQS,
-  HOSPITALS,
   HOW_IT_WORKS_STEPS,
-  SITE,
   WHY_CALL_US,
 } from "@/data/site-data";
-import { BN_COMMON, BN_HOME } from "@/data/translations-bn";
+import { BN_HOME } from "@/data/translations-bn";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCms } from "@/context/CmsContext";
 import {
   BookNowCtaButton,
   CallCtaButton,
@@ -79,23 +76,23 @@ function TrustIcon({ icon }: { icon: string }) {
 
 const HERO_QUICK_ICONS = [HeartPulse, Baby, Activity, Snowflake, Route];
 
-const HERO_QUICK_LINKS_EN = [
-  { label: "ICU", href: "/icu-ambulance-service-dhaka" },
-  { label: "NICU", href: "/nicu-ambulance-service-dhaka" },
-  { label: "AC", href: "/ac-ambulance-service" },
-  { label: "Freezer Van", href: "/freezer-ambulance-service" },
-  { label: "Inter-District", href: "/inter-district-ambulance-service" },
-];
-
 export function HomePageClient({
   reviewsSlot,
 }: {
   reviewsSlot: ReactNode;
 }) {
   const { isBn } = useLanguage();
+  const { settings, services, faqs: cmsFaqs, hospitals: cmsHospitals } = useCms();
   const bn = BN_HOME;
+  const hero = settings.sections.hero;
+  const fare = settings.sections.fare;
+  const freezer = settings.sections.freezer_spotlight;
+  const phoneHref = `tel:${settings.phone_raw}`;
 
-  const quickLinks = isBn ? bn.quickLinks : HERO_QUICK_LINKS_EN;
+  const quickLinks = services.map((s) => ({
+    label: isBn ? s.short_label_bn : s.short_label_en,
+    href: `/${s.slug}`,
+  }));
   const heroCards = isBn
     ? bn.heroCards
     : [
@@ -113,9 +110,21 @@ export function HomePageClient({
         },
       ];
 
-  const steps = isBn ? bn.steps : HOW_IT_WORKS_STEPS;
-  const hospitals = isBn ? bn.hospitals : HOSPITALS;
-  const faqs = isBn ? bn.faqs : HOMEPAGE_FAQS;
+  const steps = isBn
+    ? bn.steps.map((st, idx) =>
+        idx === 0 ? { ...st, title: `${settings.phone_display} নম্বরে কল করুন` } : st
+      )
+    : HOW_IT_WORKS_STEPS.map((st, idx) =>
+        idx === 0 ? { ...st, title: `Call ${settings.phone_display}` } : st
+      );
+  const hospitals = cmsHospitals.map((h) => ({
+    name: isBn ? h.name_bn : h.name_en,
+    area: isBn ? h.area_bn : h.area_en,
+  }));
+  const faqs = cmsFaqs.map((f) => ({
+    q: isBn ? f.question_bn : f.question_en,
+    a: isBn ? f.answer_bn : f.answer_en,
+  }));
 
   return (
     <>
@@ -125,7 +134,7 @@ export function HomePageClient({
       <section className="px-3 pt-4 md:px-6 md:pt-5">
         <div className="hero-surface relative mx-auto max-w-[1390px] overflow-hidden rounded-[36px] text-white shadow-[var(--shadow-soft)] md:rounded-[42px]">
           <Image
-            src="/images/hero-ambulance.webp"
+            src={hero.bg_image || "/images/hero-ambulance.webp"}
             alt="ICU CCU Life Support Ambulance in Dhaka"
             fill
             priority
@@ -146,23 +155,25 @@ export function HomePageClient({
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/7 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur-sm sm:px-4 sm:text-xs">
               <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--blue)]" />
               <span className="whitespace-nowrap">
-                {isBn ? bn.heroPill : `${SITE.name} · ${SITE.shortAddress}`}
+                {isBn
+                  ? `${settings.brand_name_bn} · ${settings.short_address_bn}`
+                  : `${settings.brand_name_en} · ${settings.short_address_en}`}
               </span>
             </div>
 
             {/* Main H1 */}
             <h1 className="mt-6 max-w-4xl font-semibold tracking-[-0.028em] text-white">
               <span className="block text-[2rem] leading-[1.08] sm:text-[2.75rem] md:text-[3.35rem]">
-                {isBn ? bn.heroLine1 : "24/7 Emergency Ambulance"}
+                {isBn ? hero.line1_bn : hero.line1_en}
               </span>
               <span className="mt-1 block text-[2.75rem] leading-[0.98] sm:text-[4rem] md:text-[5rem]">
-                {isBn ? bn.heroLine2Prefix : "Service"}{" "}
+                {isBn ? hero.line2_bn : hero.line2_en}{" "}
                 <em className="text-[0.72em] font-normal italic text-white/75">
                   {isBn ? bn.heroLine2In : "in"}
                 </em>{" "}
                 <span className="relative inline-block">
                   <em className="font-normal italic text-[var(--blue)]">
-                    {isBn ? bn.heroLine2Highlight : "Dhaka"}
+                    {isBn ? hero.highlight_bn : hero.highlight_en}
                   </em>
                   <svg
                     viewBox="0 0 260 18"
@@ -184,11 +195,9 @@ export function HomePageClient({
             {/* Lead copy */}
             <p className="mt-8 max-w-[660px] text-base leading-relaxed text-white/80 sm:text-lg">
               <strong className="font-semibold text-white">
-                {isBn ? bn.heroLeadBold : "Fast ambulance. Fare confirmed first."}
+                {isBn ? hero.lead_bold_bn : hero.lead_bold_en}
               </strong>{" "}
-              {isBn
-                ? bn.heroLeadRest
-                : "From our base in Maghbazar, Dhaka, we run ICU, NICU, AC and Freezer Van ambulances 24/7, across Dhaka and from Dhaka to every district. Share your pickup location and the patient's condition."}
+              {isBn ? hero.lead_rest_bn : hero.lead_rest_en}
             </p>
 
             {/* 3-Column Glassmorphic Feature Cards */}
@@ -215,14 +224,14 @@ export function HomePageClient({
 
             {/* Sub-label + Giant Serif Hotline + Copy Button */}
             <p className="mt-10 text-xs font-medium tracking-wide text-white/65">
-              {isBn ? BN_COMMON.hoursFull : SITE.hours}
+              {isBn ? settings.hours_bn : settings.hours_en}
             </p>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-4">
               <a
-                href={SITE.phoneHref}
+                href={phoneHref}
                 className="serif text-[2.6rem] font-semibold leading-none tracking-tight text-white transition-colors hover:text-[var(--blue-soft)] sm:text-[3.8rem] md:text-[4.4rem]"
               >
-                {SITE.phoneDisplay}
+                {settings.phone_display}
               </a>
               <CopyNumberButton />
             </div>
@@ -235,12 +244,10 @@ export function HomePageClient({
 
             {/* Italic Note + Google Reviews Link */}
             <p className="mt-7 text-sm italic text-white/65">
-              {isBn
-                ? bn.heroNote
-                : "Tell us where you are. We'll take it from there."}
+              {isBn ? hero.note_bn : hero.note_en}
             </p>
             <a
-              href={SITE.googleReviewsUrl}
+              href={settings.google_reviews_url}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline decoration-white/40 underline-offset-4 transition hover:text-white"
@@ -257,7 +264,7 @@ export function HomePageClient({
               className="mt-10 flex w-full flex-wrap items-center justify-center gap-1.5 rounded-[24px] border border-white/10 bg-white/6 px-3 py-2.5 backdrop-blur-md sm:justify-around sm:gap-2 sm:rounded-full sm:px-4 sm:py-3"
             >
               {quickLinks.map((item, idx) => {
-                const Icon = HERO_QUICK_ICONS[idx];
+                const Icon = HERO_QUICK_ICONS[idx % HERO_QUICK_ICONS.length];
                 return (
                   <Link
                     key={item.href}
@@ -300,11 +307,10 @@ export function HomePageClient({
           </div>
 
           <div className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-            {AMBULANCE_SERVICES.map((svc, idx) => {
-              const bnSvc = bn.services[svc.slug];
-              const title = isBn && bnSvc ? bnSvc.title : svc.title;
-              const desc = isBn && bnSvc ? bnSvc.desc : svc.description;
-              const bullets = isBn && bnSvc ? bnSvc.bullets : svc.bullets;
+            {services.map((svc, idx) => {
+              const title = isBn ? svc.title_bn : svc.title_en;
+              const desc = isBn ? svc.description_bn : svc.description_en;
+              const bullets = isBn ? svc.bullets_bn : svc.bullets_en;
 
               return (
                 <article
@@ -313,11 +319,11 @@ export function HomePageClient({
                 >
                   <Link
                     href={`/${svc.slug}`}
-                    className={`group relative block aspect-[4/3] w-full overflow-hidden shadow-[var(--shadow-soft)] transition-transform duration-300 hover:-translate-y-1 ${svc.blobClass}`}
+                    className={`group relative block aspect-[4/3] w-full overflow-hidden shadow-[var(--shadow-soft)] transition-transform duration-300 hover:-translate-y-1 ${svc.blob_class || "blob-a"}`}
                   >
                     <Image
-                      src={svc.image}
-                      alt={svc.imageAlt}
+                      src={svc.image_url || "/images/ac-ambulance.jpg"}
+                      alt={title}
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 390px"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -332,7 +338,7 @@ export function HomePageClient({
                   </p>
 
                   <ul className="mt-5 space-y-2.5 text-sm text-[var(--ink)]">
-                    {bullets.map((bullet) => (
+                    {(bullets || []).map((bullet) => (
                       <li key={bullet} className="flex items-start gap-2.5">
                         <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--blue-soft)] text-[var(--blue-ink)]">
                           <Check className="h-3 w-3" />
@@ -348,7 +354,7 @@ export function HomePageClient({
                       className="group inline-flex items-center gap-3 rounded-full bg-[var(--ink)] py-2 pl-5 pr-2 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-black"
                     >
                       <span>
-                        {isBn ? `${bn.viewPrefix} ${title}` : `View ${svc.title}`}
+                        {isBn ? `${bn.viewPrefix} ${title}` : `View ${svc.title_en}`}
                       </span>
                       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5">
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -356,7 +362,7 @@ export function HomePageClient({
                     </Link>
 
                     <a
-                      href={SITE.phoneHref}
+                      href={phoneHref}
                       className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--body)] underline decoration-[var(--line)] underline-offset-4 transition hover:text-[var(--color-call)]"
                     >
                       <Phone className="h-3.5 w-3.5" />
@@ -383,11 +389,11 @@ export function HomePageClient({
               </p>
             </div>
             <a
-              href={SITE.phoneHref}
+              href={phoneHref}
               className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-[var(--color-call)] px-6 py-3.5 text-base font-bold text-white shadow-[0_14px_30px_-10px_rgba(200,16,46,0.55)] transition hover:bg-[var(--color-call-hover)]"
             >
               <Phone className="phone-ring-icon h-4 w-4" />
-              <span className="font-phone">{SITE.phoneDisplay}</span>
+              <span className="font-phone">{settings.phone_display}</span>
             </a>
           </div>
         </div>
@@ -416,7 +422,7 @@ export function HomePageClient({
             </p>
 
             <a
-              href={SITE.phoneHref}
+              href={phoneHref}
               className="pebble pebble-lift mt-7 flex items-center gap-4 p-5"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-call)] text-white shadow-[0_12px_24px_-8px_rgba(200,16,46,0.55)]">
@@ -535,27 +541,18 @@ export function HomePageClient({
                   {isBn ? bn.sec4Eyebrow : "No surprises"}
                 </span>
                 <h2 className="mt-3 text-4xl font-semibold leading-[1.03] text-white sm:text-5xl md:text-[3.4rem]">
-                  {isBn ? bn.sec4Title1 : "The fare is told"}
+                  {isBn ? fare.title1_bn : fare.title1_en}
                   <br />
                   <em className="font-normal italic text-[var(--blue-soft)]">
-                    {isBn ? bn.sec4Title2 : "before we move"}
+                    {isBn ? fare.title2_bn : fare.title2_en}
                   </em>
                 </h2>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80">
-                  {isBn
-                    ? bn.sec4Body
-                    : "Many families in Dhaka have been quoted one price and charged another. We don't work that way. Before we dispatch, the dispatcher tells you the fare, including waiting time and any extra stops. What we agree is what you pay."}
+                  {isBn ? fare.body_bn : fare.body_en}
                 </p>
 
                 <ul className="mt-7 space-y-3.5 text-sm font-medium text-white/95 sm:text-base">
-                  {(isBn
-                    ? bn.sec4Bullets
-                    : [
-                        "Fare told on the call, before dispatch",
-                        "Waiting time and extra stops included in the quote",
-                        "No change after the trip",
-                      ]
-                  ).map((item) => (
+                  {(isBn ? fare.bullets_bn : fare.bullets_en).map((item) => (
                     <li key={item} className="flex items-center gap-3.5">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[var(--ink)]">
                         <Check className="h-3.5 w-3.5" />
@@ -574,8 +571,8 @@ export function HomePageClient({
               <div className="lg:col-span-5">
                 <div className="blob-e relative aspect-[4/4.6] w-full overflow-hidden shadow-[0_24px_56px_-18px_rgba(0,0,0,0.55)]">
                   <Image
-                    src="/images/fare-hotline-van-01793.jpg"
-                    alt="Ambulance Service BD 24 hotline van showing 01793-249305"
+                    src={fare.image_url || "/images/fare-hotline-van-01793.jpg"}
+                    alt={`Ambulance Service BD 24 hotline van showing ${settings.phone_display}`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 440px"
                     className="object-cover"
@@ -675,7 +672,7 @@ export function HomePageClient({
                     </Link>
                   ))}
                   <a
-                    href={SITE.phoneHref}
+                    href={phoneHref}
                     className="inline-flex items-center rounded-full border border-[var(--blue)]/25 bg-[var(--blue-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--blue-ink)] transition hover:bg-[var(--blue)] hover:text-white"
                   >
                     {isBn ? bn.otherDistrictPill : "Any other district: call us"}
@@ -801,7 +798,7 @@ export function HomePageClient({
             <div className="lg:col-span-6">
               <div className="blob-a relative aspect-[4/3.6] w-full overflow-hidden shadow-[var(--shadow-soft)]">
                 <Image
-                  src="/images/freezer-van-01793.jpg"
+                  src={freezer.image_url || "/images/freezer-van-01793.jpg"}
                   alt="লাশবাহী ফ্রিজিং গাড়ি — Ambulance Service BD 24"
                   fill
                   sizes="(max-width: 1024px) 100vw, 580px"
@@ -815,30 +812,26 @@ export function HomePageClient({
               className="pebble relative z-10 -mt-10 p-7 sm:p-10 lg:-ml-16 lg:mt-0 lg:col-span-6 lg:p-12"
             >
               <h2 className="font-bn text-3xl font-bold leading-snug text-[var(--ink)] sm:text-4xl">
-                লাশবাহী ফ্রিজিং গাড়ি — সম্মানের সাথে প্রিয়জনকে বাড়ি পৌঁছে দিই
+                {freezer.heading_bn}
               </h2>
 
               <p className="mt-5 text-base leading-relaxed text-[var(--ink)]/90 sm:text-lg">
-                আপনার শোকে আমরা সমব্যথী। ঢাকা থেকে দেশের যেকোনো জেলায়
-                প্রিয়জনের মরদেহ সম্মানের সাথে পৌঁছে দিতে আমরা ফ্রিজিং গাড়ি
-                পাঠাই। রওনা দেওয়ার আগেই ভাড়া জানিয়ে দিই, অপেক্ষার সময়সহ।
+                {freezer.body_bn}
               </p>
 
               <p className="mt-4 text-sm leading-relaxed text-[var(--body)]">
-                We&apos;re sorry for your loss. We take your loved one home with
-                respect, from Dhaka to any district. The fare, including waiting
-                time, is told before we leave.
+                {freezer.body_en}
               </p>
 
               <div className="mt-7 flex flex-col items-start gap-4">
                 <a
-                  href={SITE.phoneHref}
+                  href={phoneHref}
                   className="group inline-flex items-center gap-3 rounded-full bg-[var(--color-call)] py-2.5 pl-2.5 pr-6 text-sm font-bold text-white shadow-[0_16px_32px_-12px_rgba(200,16,46,0.58)] transition hover:bg-[var(--color-call-hover)] sm:text-base"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[var(--color-call)]">
                     <Phone className="phone-ring-icon h-4 w-4" />
                   </span>
-                  <span>কল করুন, আমরা পাশে আছি: {SITE.phoneDisplay}</span>
+                  <span>কল করুন, আমরা পাশে আছি: {settings.phone_display}</span>
                 </a>
 
                 <Link
@@ -877,7 +870,7 @@ export function HomePageClient({
             </p>
 
             <a
-              href={SITE.phoneHref}
+              href={phoneHref}
               className="pebble pebble-lift mt-8 flex items-center gap-4 p-5"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-call)] text-white shadow-[0_12px_24px_-8px_rgba(200,16,46,0.55)]">
@@ -891,7 +884,7 @@ export function HomePageClient({
                   {isBn ? bn.stillWonderingSub : "Ask us anything, day or night."}
                 </div>
                 <div className="font-phone mt-1 text-base font-bold text-[var(--ink)]">
-                  {SITE.phoneDisplay}
+                  {settings.phone_display}
                 </div>
               </div>
             </a>

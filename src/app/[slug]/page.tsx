@@ -7,10 +7,9 @@ import {
   AMBULANCE_SERVICES,
   DHAKA_AREAS,
   DISTRICT_ROUTES,
-  HOSPITALS,
   HOW_IT_WORKS_STEPS,
-  SITE,
 } from "@/data/site-data";
+import { getCmsData } from "@/lib/cms";
 import { InnerPageHero } from "@/components/InnerPageHero";
 import { WaveDivider } from "@/components/WaveDivider";
 import { FaqAccordion } from "@/components/FaqAccordion";
@@ -33,12 +32,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const cms = await getCmsData();
 
-  const svc = AMBULANCE_SERVICES.find((s) => s.slug === slug);
-  if (svc) {
+  const cmsSvc = cms.services.find((s) => s.slug === slug);
+  if (cmsSvc) {
     return {
-      title: svc.heroTitle,
-      description: svc.heroLead,
+      title: cmsSvc.hero_title || cmsSvc.title_en,
+      description: cmsSvc.hero_lead || cmsSvc.description_en,
     };
   }
 
@@ -46,7 +46,7 @@ export async function generateMetadata({
   if (area) {
     return {
       title: `Ambulance Service in ${area.name}, Dhaka — 24/7`,
-      description: `Fast 24/7 emergency ICU, NICU, AC and Freezer Van ambulance service in ${area.name}, Dhaka. Fare confirmed before dispatch. Call ${SITE.phoneDisplay}.`,
+      description: `Fast 24/7 emergency ICU, NICU, AC and Freezer Van ambulance service in ${area.name}, Dhaka. Fare confirmed before dispatch. Call ${cms.settings.phone_display}.`,
     };
   }
 
@@ -54,7 +54,7 @@ export async function generateMetadata({
   if (district) {
     return {
       title: `Dhaka to ${district.district} Ambulance Service — 24/7`,
-      description: `24/7 AC, ICU, NICU and Freezer Van ambulance from Dhaka to ${district.district} and back. Fare told before dispatch. Call ${SITE.phoneDisplay}.`,
+      description: `24/7 AC, ICU, NICU and Freezer Van ambulance from Dhaka to ${district.district} and back. Fare told before dispatch. Call ${cms.settings.phone_display}.`,
     };
   }
 
@@ -67,31 +67,47 @@ export default async function DynamicLandingPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const cms = await getCmsData();
 
-  // 1. Ambulance Service Page
-  const svc = AMBULANCE_SERVICES.find((s) => s.slug === slug);
-  if (svc) {
-    const otherServices = AMBULANCE_SERVICES.filter((s) => s.slug !== svc.slug);
+  // 1. Ambulance Service Page (reads live CMS service + falls back to static checklists/FAQs)
+  const cmsSvc = cms.services.find((s) => s.slug === slug);
+  const staticSvc = AMBULANCE_SERVICES.find((s) => s.slug === slug);
+  if (cmsSvc) {
+    const otherServices = cms.services.filter((s) => s.slug !== cmsSvc.slug);
+    const checklistTitle = staticSvc?.checklistTitle || `Booking ${cmsSvc.title_en}`;
+    const checklist = staticSvc?.checklist || [
+      "Tell us your pickup location and hospital or destination",
+      "Share the patient's condition so we send the right vehicle",
+      "Hear the exact fare upfront before our driver leaves",
+    ];
+    const faqs =
+      staticSvc?.faqs ||
+      cms.faqs.slice(0, 4).map((f) => ({ q: f.question_en, a: f.answer_en }));
+    const equipmentList =
+      cmsSvc.equipment_list.length > 0
+        ? cmsSvc.equipment_list
+        : cmsSvc.bullets_en;
+
     return (
       <>
         <InnerPageHero
-          breadcrumb={svc.title}
-          badge={svc.heroBadge}
-          title={svc.heroTitle}
-          lead={svc.heroLead}
-          checklistTitle={svc.checklistTitle}
-          checklist={svc.checklist}
+          breadcrumb={cmsSvc.title_en}
+          badge={cmsSvc.hero_badge || "24/7 Service"}
+          title={cmsSvc.hero_title || cmsSvc.title_en}
+          lead={cmsSvc.hero_lead || cmsSvc.description_en}
+          checklistTitle={checklistTitle}
+          checklist={checklist}
         />
 
         <section className="bg-[var(--page)] py-20 md:py-24">
           <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-5 lg:grid-cols-12 md:px-8">
             <div className="lg:col-span-6">
               <div
-                className={`relative aspect-[4/3] w-full overflow-hidden shadow-[var(--shadow-soft)] ${svc.blobClass}`}
+                className={`relative aspect-[4/3] w-full overflow-hidden shadow-[var(--shadow-soft)] ${cmsSvc.blob_class || "blob-a"}`}
               >
                 <Image
-                  src={svc.image}
-                  alt={svc.imageAlt}
+                  src={cmsSvc.image_url}
+                  alt={cmsSvc.title_en}
                   fill
                   sizes="(max-width: 1024px) 100vw, 580px"
                   className="object-cover"
@@ -104,16 +120,16 @@ export default async function DynamicLandingPage({
               <h2 className="mt-3 text-3xl font-semibold leading-tight text-[var(--ink)] sm:text-4xl">
                 Equipped for safe{" "}
                 <em className="font-normal italic text-[var(--blue)]">
-                  {svc.title.toLowerCase()}
+                  {cmsSvc.title_en.toLowerCase()}
                 </em>{" "}
                 transfers
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[var(--body)]">
-                {svc.detailsIntro}
+                {cmsSvc.details_intro || cmsSvc.description_en}
               </p>
 
               <ul className="mt-6 space-y-3">
-                {svc.equipmentList.map((eq) => (
+                {equipmentList.map((eq) => (
                   <li
                     key={eq}
                     className="flex items-start gap-3 text-sm text-[var(--ink)] sm:text-base"
@@ -128,13 +144,14 @@ export default async function DynamicLandingPage({
 
               <div className="mt-7 rounded-2xl border border-[var(--line)] bg-[var(--tint)] p-5 text-sm leading-relaxed text-[var(--body)]">
                 <strong className="text-[var(--ink)]">Fare policy: </strong>
-                {svc.fareNote}
+                {cmsSvc.fare_note ||
+                  "Exact fare is confirmed on the call before dispatch, including waiting time."}
               </div>
 
-              {svc.banglaLink && (
+              {staticSvc?.banglaLink && (
                 <div className="mt-5">
                   <Link
-                    href={svc.banglaLink}
+                    href={staticSvc.banglaLink}
                     className="text-sm font-semibold text-[var(--blue-ink)] underline underline-offset-4 hover:text-[var(--blue)]"
                   >
                     বাংলায় লাশবাহী ফ্রিজিং গাড়ি সম্পর্কে পড়ুন →
@@ -153,18 +170,18 @@ export default async function DynamicLandingPage({
               <div className="lg:col-span-5">
                 <span className="eyebrow-warm">Common questions</span>
                 <h2 className="mt-3 text-3xl font-semibold text-[var(--ink)] sm:text-4xl">
-                  {svc.title}{" "}
+                  {cmsSvc.title_en}{" "}
                   <em className="font-normal italic text-[var(--blue)]">
                     questions
                   </em>
                 </h2>
                 <p className="mt-3 text-sm text-[var(--body)] sm:text-base">
-                  Still unsure? Call {SITE.phoneDisplay} and our dispatcher will
+                  Still unsure? Call {cms.settings.phone_display} and our dispatcher will
                   confirm vehicle availability and exact fare in under a minute.
                 </p>
               </div>
               <div className="lg:col-span-7">
-                <FaqAccordion items={svc.faqs} defaultOpenIndex={0} />
+                <FaqAccordion items={faqs} defaultOpenIndex={0} />
               </div>
             </div>
 
@@ -180,7 +197,7 @@ export default async function DynamicLandingPage({
                     href={`/${other.slug}`}
                     className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-5 py-2.5 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--blue)]/40 hover:text-[var(--blue-ink)]"
                   >
-                    <span>{other.title}</span>
+                    <span>{other.title_en}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 ))}
@@ -192,7 +209,7 @@ export default async function DynamicLandingPage({
         <WaveDivider from="tint" to="page" flip />
         <GoogleReviewsSection />
         <MohakhaliMapCard />
-        <FinalCtaAndCallback source={svc.slug} />
+        <FinalCtaAndCallback source={cmsSvc.slug} />
       </>
     );
   }
@@ -253,13 +270,13 @@ export default async function DynamicLandingPage({
                     Vehicles available in {area.name}
                   </h3>
                   <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {AMBULANCE_SERVICES.map((item) => (
+                    {cms.services.map((item) => (
                       <Link
                         key={item.slug}
                         href={`/${item.slug}`}
                         className="flex items-center justify-between rounded-2xl border border-[var(--line)] px-4 py-3 text-sm font-semibold text-[var(--ink)] transition hover:bg-[var(--tint)] hover:text-[var(--blue-ink)]"
                       >
-                        <span>{item.title}</span>
+                        <span>{item.title_en}</span>
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     ))}
@@ -277,12 +294,12 @@ export default async function DynamicLandingPage({
               Common hospital destinations from {area.name}
             </h2>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {HOSPITALS.map((h) => (
-                <div key={h.name} className="pebble p-5">
+              {cms.hospitals.map((h) => (
+                <div key={h.id} className="pebble p-5">
                   <div className="serif text-lg font-semibold text-[var(--ink)]">
-                    {h.name}
+                    {h.name_en}
                   </div>
-                  <div className="text-xs text-[var(--body)]">{h.area}</div>
+                  <div className="text-xs text-[var(--body)]">{h.area_en}</div>
                 </div>
               ))}
             </div>

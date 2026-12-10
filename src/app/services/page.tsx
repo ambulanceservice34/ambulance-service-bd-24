@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check, Phone } from "lucide-react";
-import { AMBULANCE_SERVICES, HOMEPAGE_FAQS, SITE } from "@/data/site-data";
+import { getCmsData } from "@/lib/cms";
 import { InnerPageHero } from "@/components/InnerPageHero";
 import { WaveDivider } from "@/components/WaveDivider";
 import { FaqAccordion } from "@/components/FaqAccordion";
@@ -12,10 +12,13 @@ import { FinalCtaAndCallback } from "@/components/FinalCtaAndCallback";
 export const metadata: Metadata = {
   title: "Ambulance Services in Dhaka & Bangladesh",
   description:
-    "ICU, NICU, AC, Freezer Van and Inter-District Ambulance services in Dhaka and across all 64 districts. Fare confirmed first. Call 01793-249305.",
+    "ICU, NICU, AC, Freezer Van and Inter-District Ambulance services in Dhaka and across all 64 districts. Fare confirmed first.",
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const cms = await getCmsData();
+  const phoneHref = `tel:${cms.settings.phone_raw}`;
+  const faqs = cms.faqs.slice(0, 6).map((f) => ({ q: f.question_en, a: f.answer_en }));
   return (
     <>
       <InnerPageHero
@@ -42,31 +45,31 @@ export default function ServicesPage() {
           </h2>
 
           <div className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-            {AMBULANCE_SERVICES.map((svc, idx) => (
+            {cms.services.map((svc, idx) => (
               <article
                 key={svc.slug}
                 className={`flex flex-col ${idx % 3 === 1 ? "lg:mt-8" : ""}`}
               >
                 <Link
                   href={`/${svc.slug}`}
-                  className={`group relative block aspect-[4/3] w-full overflow-hidden shadow-[var(--shadow-soft)] ${svc.blobClass}`}
+                  className={`group relative block aspect-[4/3] w-full overflow-hidden shadow-[var(--shadow-soft)] ${svc.blob_class || "blob-a"}`}
                 >
                   <Image
-                    src={svc.image}
-                    alt={svc.imageAlt}
+                    src={svc.image_url || "/images/ac-ambulance.jpg"}
+                    alt={svc.title_en}
                     fill
                     sizes="(max-width: 768px) 100vw, 390px"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </Link>
                 <h3 className="serif mt-6 text-2xl font-semibold text-[var(--ink)]">
-                  {svc.title}
+                  {svc.title_en}
                 </h3>
                 <p className="mt-2.5 text-[0.98rem] leading-relaxed text-[var(--body)]">
-                  {svc.description}
+                  {svc.description_en}
                 </p>
                 <ul className="mt-5 space-y-2.5 text-sm text-[var(--ink)]">
-                  {svc.bullets.map((bullet) => (
+                  {(svc.bullets_en || []).map((bullet) => (
                     <li key={bullet} className="flex items-start gap-2.5">
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--blue-soft)] text-[var(--blue-ink)]">
                         <Check className="h-3 w-3" />
@@ -80,13 +83,13 @@ export default function ServicesPage() {
                     href={`/${svc.slug}`}
                     className="group inline-flex items-center gap-3 rounded-full bg-[var(--ink)] py-2 pl-5 pr-2 text-sm font-semibold text-white transition hover:bg-black"
                   >
-                    <span>View {svc.title}</span>
+                    <span>View {svc.title_en}</span>
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
                       <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </Link>
                   <a
-                    href={SITE.phoneHref}
+                    href={phoneHref}
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--body)] underline underline-offset-4 hover:text-[var(--color-call)]"
                   >
                     <Phone className="h-3.5 w-3.5" />
@@ -108,7 +111,7 @@ export default function ServicesPage() {
             <em className="font-normal italic text-[var(--blue)]">ambulance</em>
           </h2>
           <div className="mt-8">
-            <FaqAccordion items={HOMEPAGE_FAQS.slice(0, 6)} defaultOpenIndex={0} />
+            <FaqAccordion items={faqs} defaultOpenIndex={0} />
           </div>
         </div>
       </section>

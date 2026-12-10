@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { BLOG_GUIDES } from "@/data/site-data";
+import { getCmsData } from "@/lib/cms";
 import { InnerPageHero } from "@/components/InnerPageHero";
 import { FinalCtaAndCallback } from "@/components/FinalCtaAndCallback";
 
@@ -11,9 +11,10 @@ export const metadata: Metadata = {
     "Practical guides on ambulance fares in Dhaka, choosing between ICU and AC ambulances, and booking freezer vans across Bangladesh.",
 };
 
-export default function BlogPage() {
-  const englishGuides = BLOG_GUIDES.filter((g) => g.lang === "en");
-  const banglaGuides = BLOG_GUIDES.filter((g) => g.lang === "bn");
+export default async function BlogPage() {
+  const cms = await getCmsData();
+  const englishGuides = cms.posts.filter((g) => g.lang === "en");
+  const banglaGuides = cms.posts.filter((g) => g.lang === "bn");
 
   return (
     <>
@@ -50,7 +51,7 @@ export default function BlogPage() {
                     <span className="rounded-full bg-[var(--blue-soft)] px-3 py-1">
                       {guide.category}
                     </span>
-                    <span className="text-[var(--body)]">{guide.readTime}</span>
+                    <span className="text-[var(--body)]">{guide.read_time}</span>
                   </div>
                   <h3 className="serif mt-4 text-2xl font-semibold leading-snug text-[var(--ink)]">
                     {guide.title}
@@ -84,7 +85,7 @@ export default function BlogPage() {
                       <span className="rounded-full bg-[var(--blue-soft)] px-3 py-1">
                         {guide.category}
                       </span>
-                      <span className="text-[var(--body)]">{guide.readTime}</span>
+                      <span className="text-[var(--body)]">{guide.read_time}</span>
                     </div>
                     <h3 className="font-bn mt-4 text-2xl font-bold leading-snug text-[var(--ink)]">
                       {guide.title}

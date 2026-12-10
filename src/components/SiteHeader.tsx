@@ -6,6 +6,7 @@ import { ChevronDown, Menu, Phone, X } from "lucide-react";
 import { AMBULANCE_SERVICES, SITE } from "@/data/site-data";
 import { BN_NAV } from "@/data/translations-bn";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCms } from "@/context/CmsContext";
 import { BrandLogo } from "./BrandLogo";
 
 export function SiteHeader() {
@@ -13,6 +14,10 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLDivElement>(null);
   const { lang, isBn, setLang } = useLanguage();
+  const { settings, services } = useCms();
+  const phoneHref = `tel:${settings.phone_raw}`;
+  const phoneDisplay = settings.phone_display;
+  const navServices = services.length > 0 ? services : AMBULANCE_SERVICES.map((s) => ({ slug: s.slug, title_en: s.navLabel, title_bn: BN_NAV.servicesList[s.slug] || s.navLabel }));
 
   useEffect(() => {
     function handleOutside(event: MouseEvent) {
@@ -87,16 +92,14 @@ export function SiteHeader() {
             {openDropdown === "services" && (
               <div className="absolute left-0 top-full pt-2">
                 <div className="w-[270px] rounded-[24px] border border-[var(--line)] bg-white p-2.5 shadow-[0_24px_56px_-18px_rgba(28,40,110,0.24)]">
-                  {AMBULANCE_SERVICES.map((svc) => (
+                  {navServices.map((svc) => (
                     <Link
                       key={svc.slug}
                       href={`/${svc.slug}`}
                       onClick={() => setOpenDropdown(null)}
                       className="block rounded-2xl px-4 py-2.5 text-[0.95rem] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--tint)] hover:text-[var(--blue-ink)]"
                     >
-                      {isBn
-                        ? BN_NAV.servicesList[svc.slug] || svc.navLabel
-                        : svc.navLabel}
+                      {isBn ? svc.title_bn : svc.title_en}
                     </Link>
                   ))}
                   <div className="my-1.5 border-t border-[var(--line)]" />
@@ -223,18 +226,18 @@ export function SiteHeader() {
 
           <div className="hidden items-center gap-2 text-xs font-medium text-[var(--body)] xl:flex">
             <span className="pulse-dot inline-block h-2.5 w-2.5 rounded-full bg-[var(--gray-ink)]" />
-            <span>{isBn ? BN_NAV.hoursShort : SITE.hoursShort}</span>
+            <span>{isBn ? settings.hours_short_bn : settings.hours_short_en}</span>
           </div>
 
           <a
-            href={SITE.phoneHref}
-            aria-label={`Call ${SITE.phoneDisplay}`}
+            href={phoneHref}
+            aria-label={`Call ${phoneDisplay}`}
             className="group inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-call)] text-white shadow-[0_12px_24px_-10px_rgba(200,16,46,0.6)] transition-all hover:bg-[var(--color-call-hover)] sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm md:px-5 md:py-3"
           >
             <Phone className="phone-ring-icon h-4 w-4 shrink-0" />
             <span className="font-phone hidden whitespace-nowrap tracking-tight sm:inline">
               {isBn ? `${BN_NAV.callPrefix} ` : "Call "}
-              {SITE.phoneDisplay}
+              {phoneDisplay}
             </span>
           </a>
 
@@ -266,16 +269,14 @@ export function SiteHeader() {
               {isBn ? BN_NAV.services : "Services"}
             </div>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-              {AMBULANCE_SERVICES.map((svc) => (
+              {navServices.map((svc) => (
                 <Link
                   key={svc.slug}
                   href={`/${svc.slug}`}
                   onClick={() => setMobileOpen(false)}
                   className="rounded-xl px-3 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--tint)]"
                 >
-                  {isBn
-                    ? BN_NAV.servicesList[svc.slug] || svc.navLabel
-                    : svc.navLabel}
+                  {isBn ? svc.title_bn : svc.title_en}
                 </Link>
               ))}
               <Link
