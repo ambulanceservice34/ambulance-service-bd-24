@@ -31,11 +31,22 @@ const archivo = Archivo({
 export async function generateMetadata(): Promise<Metadata> {
   const cms = await getCmsData();
   return {
+    metadataBase: new URL("https://ambulanceservicebd24.com"),
+    alternates: {
+      canonical: "/",
+    },
     title: {
       default: cms.settings.seo_title,
       template: `%s | ${cms.settings.brand_name_en}`,
     },
     description: cms.settings.seo_description,
+    openGraph: {
+      type: "website",
+      url: "https://ambulanceservicebd24.com",
+      siteName: cms.settings.brand_name_en,
+      title: cms.settings.seo_title,
+      description: cms.settings.seo_description,
+    },
     keywords: [
       "Ambulance Service in Dhaka",
       "ICU Ambulance Dhaka",
