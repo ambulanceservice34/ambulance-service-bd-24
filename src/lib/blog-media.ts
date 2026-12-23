@@ -31,20 +31,20 @@ export function getBlogMedia(
       src: "/images/freezer-van-01793.jpg",
       alt:
         lang === "bn"
-          ? `${title} — লাশবাহী ফ্রিজিং গাড়ি ও অ্যাম্বুলেন্স সার্ভিস বিডি ২৪`
-          : `${title} — Freezer Van and Ambulance Service BD 24`,
+          ? `${title} - লাশবাহী ফ্রিজিং গাড়ি ও অ্যাম্বুলেন্স সার্ভিস বিডি ২৪`
+          : `${title} - Freezer Van and Ambulance Service BD 24`,
     };
   }
   if (slug.includes("icu-vs-ac")) {
     return {
       src: "/images/icu-ambulance.jpg",
-      alt: `${title} — ICU and AC Ambulance Service BD 24`,
+      alt: `${title} - ICU and AC Ambulance Service BD 24`,
     };
   }
   if (slug.includes("fare-guide")) {
     return {
       src: "/images/fare-hotline-van-01793.jpg",
-      alt: `${title} — Transparent Fare Ambulance Service BD 24`,
+      alt: `${title} - Transparent Fare Ambulance Service BD 24`,
     };
   }
 
@@ -60,12 +60,12 @@ export function getBlogMedia(
         : "২৪/৭ জরুরি অ্যাম্বুলেন্স গাইড";
     return {
       src,
-      alt: `${title} — ${scopeBn} | অ্যাম্বুলেন্স সার্ভিস বিডি ২৪`,
+      alt: `${title} - ${scopeBn} | অ্যাম্বুলেন্স সার্ভিস বিডি ২৪`,
     };
   }
 
   return {
     src,
-    alt: `${title} — 24/7 ambulance guide by Ambulance Service BD 24`,
+    alt: `${title} - 24/7 ambulance guide by Ambulance Service BD 24`,
   };
 }

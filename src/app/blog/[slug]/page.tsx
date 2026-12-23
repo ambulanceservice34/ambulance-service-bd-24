@@ -269,8 +269,8 @@ export default async function BlogDetailPage({
               <strong className="text-[var(--ink)]">
                 {cms.settings.phone_display}
               </strong>{" "}
-              to confirm vehicle availability and exact fare—including waiting
-              time—before dispatch.
+              to confirm vehicle availability and exact fare, including waiting
+              time, before dispatch.
             </>
           )}
         </p>
