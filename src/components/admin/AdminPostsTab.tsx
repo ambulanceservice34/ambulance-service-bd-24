@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Edit3, Plus, Save, Trash2, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Edit3, ExternalLink, Plus, Save, Search, Trash2, X } from "lucide-react";
 import type { CmsBlogPost } from "@/lib/cms-types";
 
 const EMPTY_POST: Omit<CmsBlogPost, "id"> = {
@@ -26,6 +26,26 @@ export function AdminPostsTab({
 }) {
   const [editing, setEditing] = useState<Partial<CmsBlogPost> | null>(null);
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+
+  const categories = useMemo(
+    () => Array.from(new Set(posts.map((p) => p.category))).sort(),
+    [posts]
+  );
+
+  const filteredPosts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return posts.filter((p) => {
+      if (categoryFilter !== "all" && p.category !== categoryFilter) return false;
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.slug.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q)
+      );
+    });
+  }, [posts, search, categoryFilter]);
 
   async function handleSave() {
     if (!editing?.title || !editing.slug) {
@@ -234,9 +254,11 @@ export function AdminPostsTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[#50575e]">
-          Write &amp; publish English and Bangla ambulance guides (WordPress Posts).
+          Showing <strong className="text-[#1d2327]">{filteredPosts.length}</strong> of{" "}
+          <strong className="text-[#1d2327]">{posts.length}</strong> blog posts (
+          {posts.filter((p) => p.published).length} published).
         </p>
         <button
           type="button"
@@ -246,6 +268,31 @@ export function AdminPostsTab({
           <Plus className="h-4 w-4" />
           <span>Add New Post</span>
         </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8c8f94]" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by title, slug, district or area..."
+            className="h-9 w-full rounded border border-[#8c8f94] bg-white pl-9 pr-3 text-xs"
+          />
+        </div>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          className="h-9 rounded border border-[#8c8f94] bg-white px-3 text-xs font-medium text-[#1d2327]"
+        >
+          <option value="all">All Categories ({posts.length})</option>
+          {categories.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat} ({posts.filter((p) => p.category === cat).length})
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-[#c3c4c7] bg-white shadow-xs">
@@ -260,7 +307,7 @@ export function AdminPostsTab({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#dcdcde]">
-            {posts.map((post) => (
+            {filteredPosts.map((post) => (
               <tr key={post.id} className="hover:bg-[#f6f7f7]">
                 <td className="px-4 py-3">
                   <div className="font-semibold text-[#1d2327]">{post.title}</div>
@@ -281,6 +328,15 @@ export function AdminPostsTab({
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="inline-flex gap-2">
+                    <a
+                      href={`/blog/${post.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="View live post"
+                      className="inline-flex items-center gap-1 rounded border border-[#c3c4c7] px-2 py-1 text-xs font-medium text-[#50575e] hover:bg-[#f0f0f1]"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
                     <button
                       type="button"
                       onClick={() => setEditing(post)}

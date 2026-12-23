@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
-import { AMBULANCE_SERVICES, BLOG_GUIDES, DHAKA_AREAS, DISTRICT_ROUTES } from "@/data/site-data";
+import { DHAKA_AREAS, DISTRICT_ROUTES } from "@/data/site-data";
+import { getCmsData } from "@/lib/cms";
 
 const BASE = "https://ambulanceservicebd24.com";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const cms = await getCmsData();
+
   const staticPages = [
     "",
     "/services",
@@ -18,16 +21,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/disclaimer",
   ];
 
-  const servicePages = AMBULANCE_SERVICES.map((s) => `/${s.slug}`);
+  const servicePages = cms.services.map((s) => `/${s.slug}`);
   const areaPages = DHAKA_AREAS.filter((a) => a.slug).map((a) => `/${a.slug}`);
   const districtPages = DISTRICT_ROUTES.map((d) => `/${d.slug}`);
-  const blogPages = BLOG_GUIDES.map((b) => `/blog/${b.slug}`);
+  const blogPages = cms.posts.map((b) => `/blog/${b.slug}`);
 
-  return [...staticPages, ...servicePages, ...areaPages, ...districtPages, ...blogPages].map(
-    (path) => ({
-      url: `${BASE}${path}`,
-      changeFrequency: path === "" ? "daily" : "weekly",
-      priority: path === "" ? 1 : 0.8,
-    })
+  const uniquePaths = Array.from(
+    new Set([
+      ...staticPages,
+      ...servicePages,
+      ...areaPages,
+      ...districtPages,
+      ...blogPages,
+    ])
   );
+
+  return uniquePaths.map((path) => ({
+    url: `${BASE}${path}`,
+    changeFrequency: path === "" ? "daily" : "weekly",
+    priority: path === "" ? 1 : path.startsWith("/blog/") ? 0.75 : 0.85,
+  }));
 }
