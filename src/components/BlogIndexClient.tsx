@@ -8,19 +8,24 @@ import type { CmsBlogPost } from "@/lib/cms-types";
 import { getBlogMedia } from "@/lib/blog-media";
 
 const CATEGORY_TABS = [
-  "All Guides",
-  "District Ambulance Guide",
-  "Dhaka City Ambulance Guide",
-  "General & Bangla Guides",
+  "সব গাইড",
+  "জেলা অ্যাম্বুলেন্স গাইড",
+  "ঢাকা সিটি অ্যাম্বুলেন্স গাইড",
+  "অন্যান্য গাইড",
 ] as const;
 
 export function BlogIndexClient({ posts }: { posts: CmsBlogPost[] }) {
-  const [activeCategory, setActiveCategory] = useState<(typeof CATEGORY_TABS)[number]>("All Guides");
+  const [activeCategory, setActiveCategory] =
+    useState<(typeof CATEGORY_TABS)[number]>("সব গাইড");
   const [query, setQuery] = useState("");
 
   const counts = useMemo(() => {
-    const district = posts.filter((p) => p.category === "District Ambulance Guide").length;
-    const dhakaCity = posts.filter((p) => p.category === "Dhaka City Ambulance Guide").length;
+    const district = posts.filter(
+      (p) => p.category === "জেলা অ্যাম্বুলেন্স গাইড"
+    ).length;
+    const dhakaCity = posts.filter(
+      (p) => p.category === "ঢাকা সিটি অ্যাম্বুলেন্স গাইড"
+    ).length;
     const other = posts.length - district - dhakaCity;
     return { all: posts.length, district, dhakaCity, other };
   }, [posts]);
@@ -29,11 +34,11 @@ export function BlogIndexClient({ posts }: { posts: CmsBlogPost[] }) {
     const q = query.trim().toLowerCase();
     return posts.filter((p) => {
       const catMatch =
-        activeCategory === "All Guides"
+        activeCategory === "সব গাইড"
           ? true
-          : activeCategory === "General & Bangla Guides"
-          ? p.category !== "District Ambulance Guide" &&
-            p.category !== "Dhaka City Ambulance Guide"
+          : activeCategory === "অন্যান্য গাইড"
+          ? p.category !== "জেলা অ্যাম্বুলেন্স গাইড" &&
+            p.category !== "ঢাকা সিটি অ্যাম্বুলেন্স গাইড"
           : p.category === activeCategory;
       if (!catMatch) return false;
       if (!q) return true;
@@ -52,11 +57,11 @@ export function BlogIndexClient({ posts }: { posts: CmsBlogPost[] }) {
         <div className="flex flex-wrap gap-2">
           {CATEGORY_TABS.map((tab) => {
             const count =
-              tab === "All Guides"
+              tab === "সব গাইড"
                 ? counts.all
-                : tab === "District Ambulance Guide"
+                : tab === "জেলা অ্যাম্বুলেন্স গাইড"
                 ? counts.district
-                : tab === "Dhaka City Ambulance Guide"
+                : tab === "ঢাকা সিটি অ্যাম্বুলেন্স গাইড"
                 ? counts.dhakaCity
                 : counts.other;
             const active = activeCategory === tab;
@@ -65,7 +70,7 @@ export function BlogIndexClient({ posts }: { posts: CmsBlogPost[] }) {
                 key={tab}
                 type="button"
                 onClick={() => setActiveCategory(tab)}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                className={`font-bn rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                   active
                     ? "bg-[var(--ink)] text-white"
                     : "border border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--blue)]/40 hover:text-[var(--blue-ink)]"
@@ -83,25 +88,31 @@ export function BlogIndexClient({ posts }: { posts: CmsBlogPost[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search district or Dhaka area..."
-            className="h-10 w-full rounded-full border border-[var(--line)] bg-white pl-10 pr-4 text-sm text-[var(--ink)] outline-none focus:border-[var(--blue)]"
+            placeholder="জেলা বা ঢাকার এলাকা খুঁজুন (বাংলা / English)..."
+            className="font-bn h-10 w-full rounded-full border border-[var(--line)] bg-white pl-10 pr-4 text-sm text-[var(--ink)] outline-none focus:border-[var(--blue)]"
           />
         </div>
       </div>
 
-      <p className="text-sm text-[var(--body)]">
-        Showing <strong className="text-[var(--ink)]">{filtered.length}</strong> of{" "}
-        <strong className="text-[var(--ink)]">{posts.length}</strong> ambulance guides.
+      <p className="font-bn text-sm text-[var(--body)]">
+        মোট <strong className="text-[var(--ink)]">{posts.length}</strong> টি গাইডের
+        মধ্যে <strong className="text-[var(--ink)]">{filtered.length}</strong> টি
+        দেখানো হচ্ছে।
       </p>
 
       {filtered.length === 0 ? (
-        <div className="pebble p-10 text-center text-sm text-[var(--body)]">
-          No matching guides found. Try searching another district or Dhaka neighborhood name.
+        <div className="font-bn pebble p-10 text-center text-sm text-[var(--body)]">
+          কোনো গাইড পাওয়া যায়নি। অন্য জেলা বা ঢাকার এলাকার নাম লিখে খুঁজুন।
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((guide) => {
-            const media = getBlogMedia(guide.slug, guide.title, guide.category);
+            const media = getBlogMedia(
+              guide.slug,
+              guide.title,
+              guide.category,
+              guide.lang
+            );
             return (
               <Link
                 key={guide.slug}
@@ -121,24 +132,32 @@ export function BlogIndexClient({ posts }: { posts: CmsBlogPost[] }) {
                 <div className="flex flex-1 flex-col justify-between p-6">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--blue-ink)]">
-                      <span className="rounded-full bg-[var(--blue-soft)] px-3 py-1">
+                      <span className="font-bn rounded-full bg-[var(--blue-soft)] px-3 py-1">
                         {guide.category}
                       </span>
-                      <span className="text-[var(--body)]">{guide.read_time}</span>
+                      <span className="font-bn text-[var(--body)]">
+                        {guide.read_time}
+                      </span>
                     </div>
                     <h3
-                      className={`mt-3.5 text-xl font-semibold leading-snug text-[var(--ink)] ${
+                      className={`mt-3.5 text-xl font-bold leading-snug text-[var(--ink)] ${
                         guide.lang === "bn" ? "font-bn" : "serif"
                       }`}
                     >
                       {guide.title}
                     </h3>
-                    <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[var(--body)]">
+                    <p
+                      className={`mt-2.5 line-clamp-3 text-sm leading-relaxed text-[var(--body)] ${
+                        guide.lang === "bn" ? "font-bn" : ""
+                      }`}
+                    >
                       {guide.excerpt}
                     </p>
                   </div>
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--blue-ink)]">
-                    <span>{guide.lang === "bn" ? "বিস্তারিত পড়ুন" : "Read guide"}</span>
+                  <div className="font-bn mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--blue-ink)]">
+                    <span>
+                      {guide.lang === "bn" ? "বিস্তারিত পড়ুন" : "Read guide"}
+                    </span>
                     <ArrowRight className="h-4 w-4" />
                   </div>
                 </div>

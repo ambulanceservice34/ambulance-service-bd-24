@@ -20,7 +20,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const cms = await getCmsData();
   const guide = cms.posts.find((g) => g.slug === slug);
-  if (!guide) return { title: "Guide Not Found" };
+  if (!guide) return { title: "গাইড পাওয়া যায়নি" };
   return {
     title: guide.title,
     description: guide.excerpt,
@@ -77,7 +77,7 @@ function renderFormattedBody(body: string) {
       );
     }
 
-    if (lines.length >= 2 && /^Q[:：]/i.test(lines[0])) {
+    if (lines.length >= 2 && /^(Q[:：]|প্রশ্ন[:：])/i.test(lines[0])) {
       return (
         <div
           key={bIdx}
@@ -129,19 +129,48 @@ export default async function BlogDetailPage({
   const guide = cms.posts.find((g) => g.slug === slug);
   if (!guide) notFound();
 
-  const media = getBlogMedia(guide.slug, guide.title, guide.category);
+  const isBn = guide.lang === "bn";
+  const media = getBlogMedia(guide.slug, guide.title, guide.category, guide.lang);
+
+  const serviceLinks = isBn
+    ? [
+        { href: "/icu-ambulance-service-dhaka", label: "ICU অ্যাম্বুলেন্স" },
+        { href: "/nicu-ambulance-service-dhaka", label: "NICU অ্যাম্বুলেন্স" },
+        { href: "/ac-ambulance-service-dhaka", label: "AC অ্যাম্বুলেন্স" },
+        { href: "/freezer-van-ambulance-dhaka", label: "লাশবাহী ফ্রিজিং ভ্যান" },
+        {
+          href: "/inter-district-ambulance-bangladesh",
+          label: "আন্তঃজেলা অ্যাম্বুলেন্স",
+        },
+        { href: "/services", label: "সব সার্ভিস দেখুন" },
+        { href: "/contact", label: "যোগাযোগ করুন" },
+      ]
+    : [
+        { href: "/icu-ambulance-service-dhaka", label: "ICU Ambulance" },
+        { href: "/nicu-ambulance-service-dhaka", label: "NICU Ambulance" },
+        { href: "/ac-ambulance-service-dhaka", label: "AC Ambulance" },
+        { href: "/freezer-van-ambulance-dhaka", label: "Freezer Van" },
+        {
+          href: "/inter-district-ambulance-bangladesh",
+          label: "Inter-District Ambulance",
+        },
+        { href: "/services", label: "All Services" },
+        { href: "/contact", label: "Contact Dispatch" },
+      ];
 
   return (
     <article
       lang={guide.lang}
-      className="mx-auto max-w-[840px] px-5 py-12 md:px-8 md:py-16"
+      className={`mx-auto max-w-[840px] px-5 py-12 md:px-8 md:py-16 ${
+        isBn ? "font-bn" : ""
+      }`}
     >
       <Link
         href="/blog"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--blue-ink)] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" />
-        <span>All ambulance guides</span>
+        <span>{isBn ? "সব অ্যাম্বুলেন্স গাইড" : "All ambulance guides"}</span>
       </Link>
 
       <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-semibold text-[var(--blue-ink)]">
@@ -152,15 +181,15 @@ export default async function BlogDetailPage({
       </div>
 
       <h1
-        className={`mt-4 text-3xl font-semibold leading-tight text-[var(--ink)] sm:text-5xl ${
-          guide.lang === "bn" ? "font-bn" : ""
+        className={`mt-4 text-3xl font-bold leading-tight text-[var(--ink)] sm:text-5xl ${
+          isBn ? "font-bn" : ""
         }`}
       >
         {guide.title}
       </h1>
       <p
         className={`mt-4 text-lg leading-relaxed text-[var(--body)] ${
-          guide.lang === "bn" ? "font-bn" : ""
+          isBn ? "font-bn" : ""
         }`}
       >
         {guide.excerpt}
@@ -182,7 +211,7 @@ export default async function BlogDetailPage({
           <section key={`${sec.heading}-${idx}`}>
             <h2
               lang={hasBanglaScript(sec.heading) ? "bn" : undefined}
-              className={`text-2xl font-semibold text-[var(--ink)] ${
+              className={`text-2xl font-bold text-[var(--ink)] ${
                 hasBanglaScript(sec.heading) ? "font-bn" : ""
               }`}
             >
@@ -195,22 +224,17 @@ export default async function BlogDetailPage({
 
       {/* Helpful Internal Links */}
       <div className="mt-12 rounded-2xl border border-[var(--line)] bg-[var(--tint)] p-6">
-        <h2 className="serif text-xl font-semibold text-[var(--ink)]">
-          Explore Ambulance Service BD 24 vehicles &amp; booking
+        <h2
+          className={`text-xl font-bold text-[var(--ink)] ${
+            isBn ? "font-bn" : "serif"
+          }`}
+        >
+          {isBn
+            ? "অ্যাম্বুলেন্স সার্ভিস বিডি ২৪-এর সেবাসমূহ ও যোগাযোগ"
+            : "Explore Ambulance Service BD 24 vehicles & booking"}
         </h2>
         <div className="mt-4 flex flex-wrap gap-2.5">
-          {[
-            { href: "/icu-ambulance-service-dhaka", label: "ICU Ambulance" },
-            { href: "/nicu-ambulance-service-dhaka", label: "NICU Ambulance" },
-            { href: "/ac-ambulance-service-dhaka", label: "AC Ambulance" },
-            { href: "/freezer-van-ambulance-dhaka", label: "Freezer Van" },
-            {
-              href: "/inter-district-ambulance-bangladesh",
-              label: "Inter-District Ambulance",
-            },
-            { href: "/services", label: "All Services" },
-            { href: "/contact", label: "Contact Dispatch" },
-          ].map((item) => (
+          {serviceLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -224,16 +248,31 @@ export default async function BlogDetailPage({
       </div>
 
       <div className="pebble mt-10 p-7 sm:p-9">
-        <h2 className="text-2xl font-semibold text-[var(--ink)]">
-          Need an ambulance or upfront fare quote?
+        <h2 className="text-2xl font-bold text-[var(--ink)]">
+          {isBn
+            ? "জরুরি অ্যাম্বুলেন্স বা ভাড়া জানতে এখনই কল করুন"
+            : "Need an ambulance or upfront fare quote?"}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[var(--body)] sm:text-base">
-          Call our 24/7 Maghbazar, Dhaka dispatch hotline at{" "}
-          <strong className="text-[var(--ink)]">
-            {cms.settings.phone_display}
-          </strong>{" "}
-          to confirm vehicle availability and exact fare—including waiting
-          time—before dispatch.
+          {isBn ? (
+            <>
+              মগবাজার, ঢাকা ১২১৭ থেকে ২৪/৭ ডিসপ্যাচ হটলাইন{" "}
+              <strong className="text-[var(--ink)]">
+                {cms.settings.phone_display}
+              </strong>{" "}
+              নম্বরে কল করুন। রওনা দেওয়ার আগেই অপেক্ষার সময়সহ সম্পূর্ণ ভাড়া
+              জানিয়ে দেওয়া হয়।
+            </>
+          ) : (
+            <>
+              Call our 24/7 Maghbazar, Dhaka dispatch hotline at{" "}
+              <strong className="text-[var(--ink)]">
+                {cms.settings.phone_display}
+              </strong>{" "}
+              to confirm vehicle availability and exact fare—including waiting
+              time—before dispatch.
+            </>
+          )}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <CallCtaButton />

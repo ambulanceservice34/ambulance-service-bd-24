@@ -1,216 +1,224 @@
 import fs from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { DISTRICTS_64 } from "./data-districts.mjs";
-import { DHAKA_AREAS_36 } from "./data-dhaka-areas.mjs";
+import { DISTRICTS_64_BN } from "./data-districts-bn.mjs";
+import { DHAKA_AREAS_36_BN } from "./data-dhaka-areas-bn.mjs";
 
 const HOTLINE = "01793-249305";
 
-function buildDistrictPost(d, idx) {
+function buildDistrictPostBn(d, idx) {
   const isDhaka = Boolean(d.isDhakaDistrict);
   const title = isDhaka
-    ? "Dhaka District Ambulance Service: 24/7 ICU, NICU, AC and Freezer Van Guide"
-    : `Dhaka to ${d.name} Ambulance Service: ICU, NICU, AC and Freezer Van Guide`;
+    ? "ঢাকা জেলা অ্যাম্বুলেন্স সার্ভিস: ২৪/৭ ICU, NICU, AC ও ফ্রিজিং ভ্যান গাইড"
+    : `ঢাকা থেকে ${d.bnName} অ্যাম্বুলেন্স সার্ভিস: ICU, NICU, AC ও ফ্রিজিং ভ্যান গাইড`;
 
   const excerpt = isDhaka
-    ? `24/7 emergency ICU, NICU, AC and Freezer Van ambulance coverage across Dhaka district (Savar, Ashulia, Dhamrai, Keraniganj, Dohar & Nawabganj) with upfront fare confirmation before dispatch. Call ${HOTLINE}.`
-    : `24/7 emergency ICU, NICU, AC and Freezer Van ambulance service between Dhaka and ${d.name} (${d.division}) via ${d.route.split(",")[0]}. Upfront fare including waiting time confirmed on the phone at ${HOTLINE}.`;
+    ? `ঢাকা জেলা (সাভার, আশুলিয়া, ধামরাই, কেরানীগঞ্জ, দোহার ও নবাবগঞ্জসহ) জুড়ে ২৪/৭ ICU, NICU, AC ও লাশবাহী ফ্রিজিং ভ্যান সার্ভিস। রওনা দেওয়ার আগেই ফোনে সম্পূর্ণ ভাড়া নিশ্চিত করতে কল করুন ${HOTLINE}।`
+    : `ঢাকা থেকে ${d.bnName} (${d.divisionBn}) এবং ${d.bnName} থেকে ঢাকায় ২৪/৭ জরুরি ICU, NICU, AC ও লাশবাহী ফ্রিজিং ভ্যান সার্ভিস। রওনা দেওয়ার আগেই অপেক্ষার সময়সহ ভাড়া জানতে কল করুন ${HOTLINE}।`;
 
-  const leadVariations = [
-    `Families arranging a medical transfer between Dhaka and ${d.name} (${d.division}) need dependable vehicle readiness and clear fare communication before wheels move. From our 24/7 dispatch base in Maghbazar, Dhaka 1217, Ambulance Service BD 24 operates ICU, NICU, AC, and Freezer Van vehicles in both directions — from Dhaka hospitals to ${d.name} and from ${d.name} into Dhaka.`,
-    `Whether a patient is being referred from a medical center in ${d.name} (${d.division}) to a specialist unit in Dhaka or returning home after discharge, choosing the right ambulance matters. Ambulance Service BD 24 dispatches fully inspected ICU, NICU, AC, and Freezer Van ambulances round the clock from Maghbazar, Dhaka 1217.`,
-    `Coordinating an inter-district transfer across ${d.division} between Dhaka and ${d.name} can feel overwhelming during a medical emergency or bereavement. Our Maghbazar, Dhaka 1217 dispatch desk handles both urgent Dhaka referrals and planned return trips to ${d.name} with upfront fare confirmation on the phone at ${HOTLINE}.`,
+  const introTemplates = [
+    `জরুরি চিকিৎসা বা হাসপাতাল থেকে ডিসচার্জের পর ঢাকা ও ${d.bnName} (${d.divisionBn})-এর মধ্যে নিরাপদে রোগী স্থানান্তরের জন্য নির্ভরযোগ্য অ্যাম্বুলেন্স ও স্বচ্ছ ভাড়া অত্যন্ত জরুরি। মগবাজার, ঢাকা ১২১৭-এর নিজস্ব ডিসপ্যাচ বেস থেকে অ্যাম্বুলেন্স সার্ভিস বিডি ২৪ দিনরাত ২৪ ঘণ্টা উভয়মুখী—ঢাকা থেকে ${d.bnName} এবং ${d.bnName} থেকে ঢাকায়—ICU, NICU, AC ও লাশবাহী ফ্রিজিং গাড়ি পরিচালনা করে।`,
+    `${d.divisionBn}-এর ${d.bnName} থেকে উন্নত চিকিৎসার জন্য ঢাকার বিশেষায়িত হাসপাতালে রোগী আনা হোক কিংবা চিকিৎসা শেষে নিরাপদে বাড়ি ফেরা হোক—রোগীর অবস্থার সাথে মানানসই সঠিক গাড়ি বেছে নেওয়া সবচেয়ে জরুরি। অ্যাম্বুলেন্স সার্ভিস বিডি ২৪ মগবাজার, ঢাকা ১২১৭ থেকে ২৪/৭ সম্পূর্ণ পরীক্ষিত ICU, NICU, AC ও ফ্রিজিং ভ্যান পাঠায়।`,
+    `আকস্মিক অসুস্থতা কিংবা প্রিয়জনের মৃত্যুশোকের কঠিন সময়ে ঢাকা–${d.bnName} (${d.divisionBn}) রুটে অ্যাম্বুলেন্স বুক করা যেন বাড়তি দুশ্চিন্তার কারণ না হয়, সেজন্য আমাদের মগবাজার ডিসপ্যাচ ডেস্ক সার্বক্ষণিক কাজ করছে। রওনা দেওয়ার আগেই ফোনে সম্পূর্ণ ভাড়া জেনে নিশ্চিত হতে কল করুন ${HOTLINE}।`,
   ];
 
   const introBody = isDhaka
-    ? `Covering both metropolitan Dhaka and outer Dhaka District upazilas (Savar, Ashulia, Dhamrai, Keraniganj, Dohar, and Nawabganj), Ambulance Service BD 24 runs 24/7 emergency ICU, NICU, AC, and Freezer Van vehicles from our Maghbazar, Dhaka 1217 base.\n\n${d.routeNotes}\n\nPrimary corridors served: ${d.route}.`
-    : `${leadVariations[idx % leadVariations.length]}\n\nPrimary route corridor: ${d.route}.\n\n${d.routeNotes} ${d.specialCareNote}`;
+    ? `ঢাকা মহানগরীর পাশাপাশি সাভার, আশুলিয়া, ধামরাই, কেরানীগঞ্জ, দোহার ও নবাবগঞ্জসহ পুরো ঢাকা জেলায় মগবাজার, ঢাকা ১২১৭ থেকে অ্যাম্বুলেন্স সার্ভিস বিডি ২৪ দিনরাত ২৪ ঘণ্টা ICU, NICU, AC ও লাশবাহী ফ্রিজিং ভ্যান পরিচালনা করে।\n\nপ্রধান সড়কসমূহ: ${d.routeBn}।\n\n${d.routeNotesBn} ${d.specialCareBn}`
+    : `${introTemplates[idx % introTemplates.length]}\n\nপ্রধান রুট ও মহাসড়ক: ${d.routeBn}।\n\n${d.routeNotesBn} ${d.specialCareBn}`;
 
   const vehiclesBody = [
-    `Every ${d.name} transfer requires matching the vehicle to the patient's medical stability rather than guessing:`,
-    `- ICU Ambulance: Built for critical cardiac, stroke, respiratory, trauma, or ventilator-dependent patients traveling between ${d.name} and Dhaka, equipped with cardiac monitor, oxygen cylinders, suction machine, and ventilator/infusion setup as needed.`,
-    `- NICU Ambulance: Dedicated neonatal transport with baby incubator, controlled warmth, and neonatal oxygen support for premature or newborn referrals.`,
-    `- AC Ambulance: Comfortable air-conditioned stretcher ambulance with medical oxygen cylinder ready for stable patients, post-surgery discharges, dialysis visits, or specialist appointments.`,
-    `- Freezer Van (লাশবাহী ফ্রিজিং গাড়ি): Temperature-controlled mortuary transport providing respectful deceased transfers from Dhaka hospitals or Airport Cargo Village to ${d.name} and surrounding upazilas.`,
+    `${d.bnName} রুটে রোগীর শারীরিক অবস্থা অনুযায়ী আমাদের চার ধরনের বিশেষায়িত গাড়ি ২৪ ঘণ্টা প্রস্তুত থাকে:`,
+    `- ICU অ্যাম্বুলেন্স: হৃদরোগ, স্ট্রোক, শ্বাসকষ্ট, গুরুতর দুর্ঘটনা বা ভেন্টিলেটর-নির্ভর রোগীদের জন্য কার্ডিয়াক মনিটর, অক্সিজেন সিলিন্ডার, সাকশন মেশিন ও লাইফ-সাপোর্ট সুবিধাসহ।`,
+    `- NICU অ্যাম্বুলেন্স: অপরিণত বা অসুস্থ নবজাতকের নিরাপদ পরিবহনের জন্য বেবি ইনকিউবেটর, তাপমাত্রা নিয়ন্ত্রণ ও নবজাতকের অক্সিজেন সাপোর্টসহ।`,
+    `- AC অ্যাম্বুলেন্স: স্থিতিশীল রোগী, অপারেশন-পরবর্তী ডিসচার্জ, ডায়ালাইসিস বা বিশেষজ্ঞ চিকিৎসকের কাছে যাওয়ার জন্য শীতাতপ নিয়ন্ত্রিত আরামদায়ক স্ট্রেচার ও মেডিকেল অক্সিজেনসহ।`,
+    `- লাশবাহী ফ্রিজিং ভ্যান: ঢাকা হাসপাতাল বা বিমানবন্দর কার্গো ভিলেজ থেকে প্রিয়জনের মরদেহ পূর্ণ সম্মানের সাথে ${d.bnName}-এর যেকোনো উপজেলায় পৌঁছে দিতে তাপমাত্রা-নিয়ন্ত্রিত ফ্রিজিং গাড়ি।`,
   ].join("\n\n");
 
-  const hospitalsList = d.hospitals.map((h) => `- ${h}`).join("\n");
-  const pickupsList = d.pickupPoints.map((p) => `- ${p}`).join("\n");
+  const hospBullets = d.hospitalsBn.map((h) => `- ${h}`).join("\n");
+  const pickupBullets = d.pickupPointsBn.map((p) => `- ${p}`).join("\n");
 
   const hospitalsBody = isDhaka
-    ? `Families frequently book pickups or drop-offs involving major hospitals across Dhaka District (listed as common transfer locations, not formal partnerships):\n\n${hospitalsList}\n\nCommon Dhaka District pickup and transfer points include:\n\n${pickupsList}`
-    : `Common hospitals in ${d.name} that patients transfer to or from (listed as familiar local medical landmarks and transfer destinations):\n\n${hospitalsList}\n\nWhen shifting patients into Dhaka, common destination hospitals include ${d.dhakaDestinations.join(", ")}. Frequent pickup and drop-off points across ${d.name} include:\n\n${pickupsList}`;
+    ? `ঢাকা জেলায় রোগী আনা-নেওয়ার ক্ষেত্রে সাধারণত যেসব পরিচিত হাসপাতালে বেশি যাতায়াত হয় (সাধারণ গন্তব্য ও পিকআপ উদাহরণ হিসেবে):\n\n${hospBullets}\n\nঢাকা জেলার সাধারণ পিকআপ ও সংযোগ পয়েন্টসমূহ:\n\n${pickupBullets}`
+    : `${d.bnName}-এর পরিচিত হাসপাতাল ও মেডিকেল কলেজসমূহ যেখান থেকে বা যেখানে নিয়মিত রোগী স্থানান্তর করা হয় (সাধারণ গন্তব্য উদাহরণ হিসেবে):\n\n${hospBullets}\n\nঢাকায় স্থানান্তরের ক্ষেত্রে সাধারণত ${d.dhakaDestinationsBn.join(", ")} প্রভৃতি হাসপাতালে রোগী নেওয়া হয়। ${d.bnName}-এর সাধারণ পিকআপ ও ড্রপ-অফ এলাকা:\n\n${pickupBullets}`;
 
-  const fareAndChecklistBody = [
-    `Many families worry about unexpected price changes after reaching their destination. At Ambulance Service BD 24, our dispatcher quotes the complete fare on the phone BEFORE dispatching the vehicle—clearly stating waiting time terms, highway/bridge toll handling, and any extra stops up front. Because actual road time depends on traffic, weather, and exact upazila drop-off, we give a realistic dispatch update on the call rather than making artificial time or fixed-price promises.`,
-    `Keep these details ready when calling ${HOTLINE} so our Maghbazar dispatch team can quote accurately right away:`,
-    `- Exact pickup hospital/ward/gate or home address (plus upazila/union name in ${d.name})`,
-    `- Exact destination hospital or village address`,
-    `- Patient condition (conscious, oxygen requirement, ventilator/ICU need, newborn/NICU, or Freezer Van)`,
-    `- Whether a doctor/nurse escort or extra waiting time at hospital discharge is needed`,
-    `- An active mobile number for the attendant meeting the driver at the pickup point`,
+  const fareChecklistBody = [
+    `অনেক পরিবার দূরপাল্লার অ্যাম্বুলেন্স ভাড়া নিয়ে দুশ্চিন্তায় থাকেন। অ্যাম্বুলেন্স সার্ভিস বিডি ২৪-এ গাড়ি রওনা দেওয়ার আগেই ফোনে আমাদের ডিসপ্যাচার সম্পূর্ণ ভাড়া পরিষ্কারভাবে জানিয়ে দেন—যার মধ্যে অপেক্ষার সময় (ওয়েটিং চার্জ), সেতু বা মহাসড়ক টোলের নিয়ম এবং অতিরিক্ত কোনো স্টপের শর্ত আগেই উল্লেখ থাকে। মহাসড়কের যানজট, আবহাওয়া ও সুনির্দিষ্ট উপজেলার দূরত্ব ভেদে যাত্রার সময় পরিবর্তিত হয় বলে আমরা অনুমাননির্ভর কোনো নির্দিষ্ট ভাড়া বা সময়ের গ্যারান্টি না দিয়ে ফোনে তাৎক্ষণিক বাস্তব তথ্য দিই।`,
+    `${HOTLINE} নম্বরে কল করার সময় নিচের তথ্যগুলো জানালে ডিসপ্যাচার দ্রুত সঠিক গাড়ি ও ভাড়া নিশ্চিত করতে পারবেন:`,
+    `- পিকআপের সঠিক ঠিকানা (হাসপাতালের নাম, ওয়ার্ড/গেট অথবা বাসার ঠিকানা ও ${d.bnName}-এর উপজেলা/ইউনিয়ন)`,
+    `- গন্তব্য হাসপাতাল বা এলাকার নাম`,
+    `- রোগীর বর্তমান অবস্থা (সচেতন কিনা, অক্সিজেন বা ভেন্টিলেটর লাগবে কিনা, নবজাতক/NICU নাকি ফ্রিজিং ভ্যান)`,
+    `- হাসপাতাল ডিসচার্জের কাগজপত্রের জন্য কোনো অপেক্ষার সময় বা অতিরিক্ত স্টপ লাগবে কিনা`,
+    `- পিকআপ পয়েন্টে ড্রাইভারের সাথে যোগাযোগের জন্য স্বজনের সচল মোবাইল নম্বর`,
   ].join("\n\n");
 
   const faq1 = isDhaka
-    ? `Q: Do you cover outer Dhaka district areas like Savar, Dhamrai, Dohar, and Nawabganj at night?\nA: Yes. Our Maghbazar dispatch desk operates 24 hours a day, 7 days a week for both central Dhaka and outer Dhaka district upazilas.`
-    : `Q: Can you pick up a patient from ${d.name} and bring them directly to a Dhaka hospital?\nA: Yes. We handle two-way transfers—both Dhaka to ${d.name} and ${d.name} to Dhaka—for ICU, NICU, AC, and Freezer Van requests. Call ${HOTLINE} with your exact upazila and patient condition for vehicle availability and upfront fare.`;
+    ? `প্রশ্ন: গভীর রাতেও কি সাভার, আশুলিয়া, ধামরাই, দোহার বা নবাবগঞ্জ থেকে অ্যাম্বুলেন্স পাওয়া যাবে?\nউত্তর: হ্যাঁ, আমাদের মগবাজার ডিসপ্যাচ ডেস্ক সপ্তাহে ৭ দিন ২৪ ঘণ্টা খোলা থাকে। রাতের যেকোনো সময় ${HOTLINE} নম্বরে কল করলেই নিকটতম গাড়ি ও ভাড়া জানিয়ে দেওয়া হয়।`
+    : `প্রশ্ন: ${d.bnName} থেকে কি সরাসরি রোগী পিকআপ করে ঢাকার হাসপাতালে আনা যাবে?\nউত্তর: হ্যাঁ, আমরা ঢাকা থেকে ${d.bnName} এবং ${d.bnName} থেকে ঢাকা—উভয়মুখী ICU, NICU, AC ও ফ্রিজিং ভ্যান সার্ভিস দিই। আপনার উপজেলা ও রোগীর অবস্থা জানিয়ে ${HOTLINE} নম্বরে কল করুন।`;
 
-  const faq2 = `Q: Is the total fare—including waiting time—confirmed before the ambulance moves?\nA: Yes. Before our driver leaves, the dispatcher confirms the full fare on the phone, including waiting-time rules and any intermediate stops you mention, so there are no surprise charges at the end of the trip.`;
+  const faq2 = `প্রশ্ন: রওনা দেওয়ার আগেই কি ওয়েটিং চার্জসহ সম্পূর্ণ ভাড়া নিশ্চিত করা হয়?\nউত্তর: হ্যাঁ, গাড়ি ছাড়ার আগেই ফোনে অপেক্ষার সময় এবং কোনো অতিরিক্ত স্টপ থাকলে সব মিলিয়ে মোট ভাড়া স্পষ্টভাবে জানিয়ে দেওয়া হয়—যাত্রা শেষে কোনো বাড়তি চার্জ যোগ করা হয় না।`;
 
-  const faq3 = `Q: How should we choose between an AC Ambulance and an ICU Ambulance for ${d.name}?\nA: Choose an AC Ambulance if the patient is stable and only needs comfortable lying transport or basic oxygen. Choose an ICU Ambulance if the patient is coming from an ICU/CCU ward, has unstable vitals, or needs continuous cardiac monitoring or ventilator support. If unsure, tell our dispatcher the doctor's referral note at ${HOTLINE}.`;
+  const faq3 = `প্রশ্ন: ${d.bnName} রুটে AC অ্যাম্বুলেন্স নাকি ICU অ্যাম্বুলেন্স নেব তা কীভাবে বুঝব?\nউত্তর: রোগী স্থিতিশীল হলে এবং শুধু আরামদায়ক শোয়া ও সাধারণ অক্সিজেন দরকার হলে AC অ্যাম্বুলেন্স যথেষ্ট। আর রোগী ICU/CCU থেকে স্থানান্তর হলে বা ভেন্টিলেটর ও মনিটরিং দরকার হলে ICU অ্যাম্বুলেন্স নিতে হবে। নিশ্চিত না হলে ডাক্তারের রেফারেল নোট দেখে ${HOTLINE} নম্বরে আমাদের ডিসপ্যাচারকে বলুন।`;
 
-  const faqAndBnBody = [
+  const faqCtaBody = [
     faq1,
     faq2,
     faq3,
-    `বাংলা সারসংক্ষেপ (${d.bnName}): ${d.bnSummary}\nপ্রশ্ন: রওনা দেওয়ার আগেই কি সম্পূর্ণ ভাড়া জানা যাবে?\nউত্তর: হ্যাঁ, ডিসপ্যাচের আগেই ফোনে ওয়েটিং চার্জসহ মোট ভাড়া পরিষ্কারভাবে জানিয়ে দেওয়া হয়। জরুরি প্রয়োজনে সরাসরি কল করুন ${HOTLINE}।`,
+    `জরুরি অ্যাম্বুলেন্স বা ভাড়া জানতে এখনই কল করুন ${HOTLINE} — মগবাজার, ঢাকা ১২১৭ থেকে ২৪/৭ নির্ভরযোগ্য সেবা।`,
   ].join("\n\n");
 
   return {
     slug: d.slug,
     title,
-    lang: "en",
-    category: "District Ambulance Guide",
-    read_time: "5 min read",
+    lang: "bn",
+    category: "জেলা অ্যাম্বুলেন্স গাইড",
+    read_time: "৫ মিনিট পাঠ",
     excerpt,
     published: true,
     sections: [
       {
         heading: isDhaka
-          ? "24/7 Coverage Across Dhaka District & Key Corridors"
-          : `Dhaka to ${d.name} Ambulance Route & Transfer Overview`,
+          ? "ঢাকা জেলায় ২৪/৭ অ্যাম্বুলেন্স কাভারেজ ও প্রধান সড়ক"
+          : `ঢাকা থেকে ${d.bnName} অ্যাম্বুলেন্স রুট ও সার্ভিস পরিচিতি`,
         body: introBody,
       },
       {
-        heading: `Ambulance Types Available for ${d.name} (ICU, NICU, AC & Freezer Van)`,
+        heading: `${d.bnName} রুটে উপলব্ধ অ্যাম্বুলেন্স (ICU, NICU, AC ও ফ্রিজিং ভ্যান)`,
         body: vehiclesBody,
       },
       {
-        heading: `Hospitals & Pickup Locations in ${d.name}`,
+        heading: `${d.bnName}-এর পরিচিত হাসপাতাল ও পিকআপ এলাকা`,
         body: hospitalsBody,
       },
       {
-        heading: "Upfront Fare Policy & What to Tell the Dispatcher",
-        body: fareAndChecklistBody,
+        heading: "আগেই ভাড়া নিশ্চিতকরণ ও ডিসপ্যাচারকে যে তথ্য দেবেন",
+        body: fareChecklistBody,
       },
       {
-        heading: `Frequently Asked Questions & বাংলা গাইড (${d.bnName})`,
-        body: faqAndBnBody,
+        heading: `${d.bnName} অ্যাম্বুলেন্স সার্ভিস নিয়ে সাধারণ প্রশ্নোত্তর`,
+        body: faqCtaBody,
       },
     ],
   };
 }
 
-function buildDhakaAreaPost(a, idx) {
-  const title = `Ambulance Service in ${a.name}, Dhaka: 24/7 ICU, NICU, AC and Freezer Van`;
-  const excerpt = `24/7 emergency ICU, NICU, AC and Freezer Van ambulance service in ${a.name}, Dhaka (${a.zone}). Fast dispatch from Maghbazar with upfront fare confirmation before moving. Call ${HOTLINE}.`;
+function buildDhakaAreaPostBn(a, idx) {
+  const title = `${a.bnName}, ঢাকায় অ্যাম্বুলেন্স সার্ভিস: ২৪/৭ ICU, NICU, AC ও ফ্রিজিং ভ্যান`;
+  const excerpt = `${a.bnName}, ঢাকা (${a.zoneBn}) এলাকায় ২৪/৭ জরুরি ICU, NICU, AC ও লাশবাহী ফ্রিজিং ভ্যান সার্ভিস। মগবাজার বেস থেকে দ্রুত ডিসপ্যাচ ও আগেই ভাড়া জানতে কল করুন ${HOTLINE}।`;
 
-  const introStyles = [
-    `When a sudden medical emergency happens in ${a.name}, Dhaka, every minute spent searching for a reliable vehicle feels stressful. Dispatched from our central Maghbazar, Dhaka 1217 base, Ambulance Service BD 24 provides 24/7 ICU, NICU, AC, and Freezer Van services across ${a.zone}.`,
-    `Residents, offices, and hospital attendants in ${a.name} rely on calm, fast dispatch with zero fare surprises. Ambulance Service BD 24 operates round-the-clock ICU, NICU, AC, and Freezer Van transfers across ${a.zone} directly from Maghbazar, Dhaka 1217.`,
-    `Whether you need an urgent hospital shift from ${a.name}, an inter-hospital ICU transfer, or a quiet discharge back home, Ambulance Service BD 24 serves ${a.zone} 24/7. Call ${HOTLINE} to hear the exact fare before dispatch.`,
+  const introTemplates = [
+    `${a.bnName}, ঢাকায় হঠাৎ কোনো চিকিৎসা জরুরি পরিস্থিতি তৈরি হলে নির্ভরযোগ্য অ্যাম্বুলেন্স দ্রুত খুঁজে পাওয়া সবচেয়ে গুরুত্বপূর্ণ। মগবাজার, ঢাকা ১২১৭-এর নিজস্ব ডিসপ্যাচ বেস থেকে অ্যাম্বুলেন্স সার্ভিস বিডি ২৪ দিনরাত ২৪ ঘণ্টা ${a.zoneBn} জুড়ে ICU, NICU, AC ও লাশবাহী ফ্রিজিং গাড়ি পরিচালনা করে।`,
+    `${a.bnName} এলাকার বাসিন্দা, অফিস এবং হাসপাতালে অবস্থানরত স্বজনদের জন্য স্বচ্ছ ভাড়া ও শান্ত, দ্রুত ডিসপ্যাচ নিশ্চিত করে অ্যাম্বুলেন্স সার্ভিস বিডি ২৪। ${a.zoneBn} থেকে ঢাকার যেকোনো হাসপাতাল কিংবা দেশের ৬৪ জেলায় ২৪/৭ অ্যাম্বুলেন্স পাঠাতে কল করুন ${HOTLINE}।`,
+    `${a.bnName} থেকে জরুরি হাসপাতালে ভর্তি, এক হাসপাতাল থেকে আরেক হাসপাতালে ICU স্থানান্তর কিংবা ডিসচার্জের পর নিরাপদে বাসায় ফেরা—সব ক্ষেত্রেই মগবাজার, ঢাকা ১২১৭ থেকে আমাদের টিম ২৪ ঘণ্টা প্রস্তুত। রওনা দেওয়ার আগেই ফোনে সম্পূর্ণ ভাড়া জেনে নিশ্চিত হয়ে নিন।`,
   ];
 
-  const introBody = `${introStyles[idx % introStyles.length]}\n\nKey roads and access corridors: ${a.majorRoads}.\n\n${a.trafficNote}`;
+  const introBody = `${introTemplates[idx % introTemplates.length]}\n\nপ্রধান সড়ক ও সংযোগ পথ: ${a.majorRoadsBn}।\n\n${a.trafficNoteBn}`;
 
   const vehiclesBody = [
-    `Choose the right ambulance for your ${a.name} transfer—or ask our dispatcher at ${HOTLINE} to guide you based on the doctor's advice:`,
-    `- ICU Ambulance: Equipped with cardiac monitor, medical oxygen, suction, and ventilator/life-support setup for critical patients shifting to or from emergency and ICU wards.`,
-    `- NICU Ambulance: Specialized newborn incubator transport for premature or critical infants needing warm, monitored transit between maternity clinics and neonatal ICUs.`,
-    `- AC Ambulance: Clean, air-conditioned stretcher van with oxygen support for hospital admissions, diagnostic tests, dialysis visits, and post-operative home discharges.`,
-    `- Freezer Van (লাশবাহী ফ্রিজিং গাড়ি): Refrigerated mortuary vehicle for dignified deceased transport within Dhaka or from ${a.name} to any of the 64 districts across Bangladesh.`,
+    `${a.bnName} এলাকায় রোগীর প্রয়োজন অনুযায়ী নিচের যেকোনো অ্যাম্বুলেন্স বেছে নিতে পারেন (সঠিক গাড়ি নির্বাচনে সহায়তা পেতে ${HOTLINE} নম্বরে কল করুন):`,
+    `- ICU অ্যাম্বুলেন্স: জরুরি বা জটিল রোগীদের জন্য কার্ডিয়াক মনিটর, মেডিকেল অক্সিজেন, সাকশন এবং প্রয়োজনে ভেন্টিলেটর সাপোর্টসহ।`,
+    `- NICU অ্যাম্বুলেন্স: প্রসূতি ক্লিনিক বা বাসা থেকে নবজাতককে নিওনেটাল ICU-তে নিরাপদে নেওয়ার জন্য বেবি ইনকিউবেটর ও অক্সিজেনসহ।`,
+    `- AC অ্যাম্বুলেন্স: হাসপাতাল ভর্তি, ডায়াগনস্টিক টেস্ট, ডায়ালাইসিস এবং অপারেশন-পরবর্তী ডিসচার্জের জন্য পরিচ্ছন্ন শীতাতপ নিয়ন্ত্রিত স্ট্রেচার ও অক্সিজেনসহ।`,
+    `- লাশবাহী ফ্রিজিং ভ্যান: ঢাকা শহরের ভেতরে কিংবা ${a.bnName} থেকে বাংলাদেশের ৬৪ জেলার যেকোনো গ্রামে প্রিয়জনের মরদেহ সম্মানের সাথে পৌঁছে দিতে ফ্রিজিং গাড়ি।`,
   ].join("\n\n");
 
-  const hospBullets = a.nearbyHospitals.map((h) => `- ${h}`).join("\n");
+  const hospBullets = a.nearbyHospitalsBn.map((h) => `- ${h}`).join("\n");
   const localBody = [
-    `Common nearby hospitals that families in ${a.name} frequently transfer to or from (listed as local healthcare destinations, without implying formal hospital partnerships):`,
+    `${a.bnName} এলাকার কাছাকাছি যেসব পরিচিত হাসপাতালে রোগীরা নিয়মিত আসা-যাওয়া করেন (সাধারণ গন্তব্য উদাহরণ হিসেবে):`,
     hospBullets,
-    `Typical transfer needs in ${a.name}: ${a.transferScenarios}`,
-    `Local Pickup Tip for ${a.name}: ${a.pickupTips}`,
+    `${a.bnName} এলাকায় সাধারণত যেসব স্থানান্তর বেশি প্রয়োজন হয়: ${a.transferScenariosBn}`,
+    `${a.bnName}-এ পিকআপের জন্য কার্যকর টিপস: ${a.pickupTipsBn}`,
   ].join("\n\n");
 
   const fareChecklistBody = [
-    `We confirm your fare on the phone before dispatching any vehicle to ${a.name}. Your quote clearly explains waiting time and any extra stops (such as picking up discharge papers or stopping at a diagnostic center) so you never face sudden add-on charges after the ride. Because Dhaka traffic changes rapidly by hour, our dispatcher gives an honest live ETA on the call rather than unrealistic guarantees.`,
-    `What to share when calling ${HOTLINE} from ${a.name}:`,
-    `- Exact Road/Lane, Sector or Block, House number, and nearest well-known landmark in ${a.name}`,
-    `- Floor number, lift availability, and whether the lane is narrow for large ICU vans`,
-    `- Patient condition and whether ICU, NICU, AC, or Freezer Van is needed`,
-    `- Destination hospital name (or district destination if leaving Dhaka)`,
-    `- Attendant's phone number for gate coordination upon arrival`,
+    `${a.bnName} এলাকায় গাড়ি পাঠানোর আগেই ফোনে সম্পূর্ণ ভাড়া জানিয়ে দেওয়া হয়। ডিসচার্জের কাগজপত্রের অপেক্ষার সময় (ওয়েটিং চার্জ) বা ডায়াগনস্টিক সেন্টারে অতিরিক্ত কোনো স্টপ থাকলে তা আগেই ভাড়ার মধ্যে পরিষ্কারভাবে উল্লেখ থাকে। ঢাকার যানজট সময়ভেদে বদলায় বলে আমরা অবাস্তব কোনো সময়ের প্রতিশ্রুতি না দিয়ে কল করার মুহূর্তে বাস্তবসম্মত পৌঁছানোর সময় জানিয়ে দিই।`,
+    `${a.bnName} থেকে ${HOTLINE} নম্বরে কল করার সময় নিচের তথ্যগুলো দিন:`,
+    `- ${a.bnName}-এর সঠিক রোড, লেন, সেক্টর বা ব্লক, বাসা নম্বর এবং কাছের পরিচিত ল্যান্ডমার্ক`,
+    `- ভবনের তলা, লিফট সুবিধা আছে কিনা এবং গলি সরু কিনা`,
+    `- রোগীর অবস্থা ও কোন গাড়ি প্রয়োজন (ICU, NICU, AC নাকি ফ্রিজিং ভ্যান)`,
+    `- গন্তব্য হাসপাতালের নাম (অথবা ঢাকার বাইরে গেলে জেলা ও উপজেলার নাম)`,
+    `- গাড়ি পৌঁছালে গেট খোলার ও সমন্বয়ের জন্য স্বজনের মোবাইল নম্বর`,
   ].join("\n\n");
 
-  const faq1 = `Q: How fast can an ambulance reach ${a.name}, Dhaka?\nA: Arrival depends on live Dhaka traffic and vehicle position at the moment you call. Our Maghbazar dispatcher checks the nearest available ICU, NICU, AC, or Freezer Van and tells you a realistic ETA before confirming dispatch.`;
+  const faq1 = `প্রশ্ন: ${a.bnName}, ঢাকায় অ্যাম্বুলেন্স পৌঁছাতে কত সময় লাগে?\nউত্তর: পৌঁছানোর সময় সেই মুহূর্তের ঢাকার যানজট ও গাড়ির অবস্থানের ওপর নির্ভর করে। কল করলে আমাদের মগবাজার ডিসপ্যাচার নিকটতম খালি গাড়ি দেখে বাস্তবসম্মত সময় আগেই জানিয়ে দেন।`;
 
-  const faq2 = `Q: Can you transfer a patient directly from ${a.name} to another district outside Dhaka?\nA: Yes. We regularly pick up patients or deceased loved ones from homes and hospitals in ${a.name} and travel directly to any of the 64 districts of Bangladesh, with the full fare agreed before departure.`;
+  const faq2 = `প্রশ্ন: ${a.bnName} থেকে কি সরাসরি ঢাকার বাইরের কোনো জেলায় রোগী বা মরদেহ নেওয়া যাবে?\nউত্তর: হ্যাঁ, ${a.bnName}-এর বাসা বা হাসপাতাল থেকে সরাসরি বাংলাদেশের ৬৪ জেলার যেকোনো প্রান্তে ICU, NICU, AC ও ফ্রিজিং ভ্যান পাঠানো হয় এবং রওনা দেওয়ার আগেই ভাড়া নিশ্চিত করা হয়।`;
 
-  const faq3 = `Q: Do you confirm the fare including waiting time before sending the ambulance?\nA: Yes. Call ${HOTLINE} and our dispatcher will state the exact fare—including waiting-time terms—before our driver moves.`;
+  const faq3 = `প্রশ্ন: গাড়ি রওনা দেওয়ার আগেই কি সম্পূর্ণ ভাড়া ও ওয়েটিং চার্জ জানানো হয়?\nউত্তর: হ্যাঁ, ${HOTLINE} নম্বরে কল করলে গাড়ি ছাড়ার আগেই অপেক্ষার সময়সহ সম্পূর্ণ ভাড়া পরিষ্কারভাবে জানিয়ে দেওয়া হয়।`;
 
-  const faqBnBody = [
+  const faqCtaBody = [
     faq1,
     faq2,
     faq3,
-    `বাংলা সারসংক্ষেপ (${a.bnName}): ${a.bnSummary}\nপ্রশ্ন: ${a.bnName} থেকে কি রাতের বেলাও জরুরি অ্যাম্বুলেন্স পাওয়া যাবে?\nউত্তর: হ্যাঁ, আমাদের মগবাজার ডিসপ্যাচ ডেস্ক দিনরাত ২৪ ঘণ্টা খোলা থাকে। ভাড়া জেনে দ্রুত বুক করতে কল করুন ${HOTLINE}।`,
+    `${a.bnName} এলাকায় ২৪/৭ জরুরি অ্যাম্বুলেন্স বা ভাড়া জানতে এখনই সরাসরি কল করুন ${HOTLINE}।`,
   ].join("\n\n");
 
   return {
     slug: a.slug,
     title,
-    lang: "en",
-    category: "Dhaka City Ambulance Guide",
-    read_time: "4 min read",
+    lang: "bn",
+    category: "ঢাকা সিটি অ্যাম্বুলেন্স গাইড",
+    read_time: "৪ মিনিট পাঠ",
     excerpt,
     published: true,
     sections: [
       {
-        heading: `24/7 Emergency Ambulance Coverage in ${a.name}, Dhaka`,
+        heading: `${a.bnName}, ঢাকায় ২৪/৭ জরুরি অ্যাম্বুলেন্স ও সড়ক সংযোগ`,
         body: introBody,
       },
       {
-        heading: `ICU, NICU, AC & Freezer Van Options in ${a.name}`,
+        heading: `${a.bnName} এলাকায় উপলব্ধ গাড়ি (ICU, NICU, AC ও ফ্রিজিং ভ্যান)`,
         body: vehiclesBody,
       },
       {
-        heading: `Nearby Hospitals & Local Pickup Tips for ${a.name}`,
+        heading: `${a.bnName}-এর কাছাকাছি হাসপাতাল ও পিকআপ নির্দেশিকা`,
         body: localBody,
       },
       {
-        heading: "Transparent Upfront Fare & Dispatcher Checklist",
+        heading: "আগেই ভাড়া নিশ্চিতকরণ ও ডিসপ্যাচার চেকলিস্ট",
         body: fareChecklistBody,
       },
       {
-        heading: `Frequently Asked Questions & বাংলা গাইড (${a.bnName})`,
-        body: faqBnBody,
+        heading: `${a.bnName} অ্যাম্বুলেন্স সার্ভিস নিয়ে সাধারণ প্রশ্নোত্তর`,
+        body: faqCtaBody,
       },
     ],
   };
 }
 
 async function main() {
-  if (DISTRICTS_64.length !== 64) {
-    throw new Error(`Expected 64 districts, got ${DISTRICTS_64.length}`);
+  if (DISTRICTS_64_BN.length !== 64) {
+    throw new Error(`Expected 64 districts, got ${DISTRICTS_64_BN.length}`);
   }
-  if (DHAKA_AREAS_36.length !== 36) {
-    throw new Error(`Expected 36 Dhaka areas, got ${DHAKA_AREAS_36.length}`);
+  if (DHAKA_AREAS_36_BN.length !== 36) {
+    throw new Error(`Expected 36 Dhaka areas, got ${DHAKA_AREAS_36_BN.length}`);
   }
 
-  const districtPosts = DISTRICTS_64.map(buildDistrictPost);
-  const areaPosts = DHAKA_AREAS_36.map(buildDhakaAreaPost);
+  const districtPosts = DISTRICTS_64_BN.map(buildDistrictPostBn);
+  const areaPosts = DHAKA_AREAS_36_BN.map(buildDhakaAreaPostBn);
   const all100 = [...districtPosts, ...areaPosts];
 
   // Validate 100 unique slugs
   const slugSet = new Set(all100.map((p) => p.slug));
   if (slugSet.size !== 100) {
-    throw new Error(`Duplicate slug detected! Expected 100 unique slugs, got ${slugSet.size}`);
+    throw new Error(`Expected 100 unique slugs, got ${slugSet.size}`);
   }
 
-  // Ensure no WhatsApp or Air Ambulance mentions crept in
+  // Quality checks: Bangla script present in title/excerpt/every heading/body, no WhatsApp/Air Ambulance
+  const bnRegex = /[\u0980-\u09FF]/;
   for (const post of all100) {
-    const serialized = JSON.stringify(post).toLowerCase();
-    if (serialized.includes("whatsapp") || serialized.includes("air ambulance")) {
-      throw new Error(`Forbidden service/channel found in post: ${post.slug}`);
+    if (!bnRegex.test(post.title) || !bnRegex.test(post.excerpt) || !bnRegex.test(post.category)) {
+      throw new Error(`Missing Bangla script in metadata of ${post.slug}`);
+    }
+    for (const sec of post.sections) {
+      if (!bnRegex.test(sec.heading) || !bnRegex.test(sec.body)) {
+        throw new Error(`Missing Bangla script in section of ${post.slug}`);
+      }
+    }
+    const lower = JSON.stringify(post).toLowerCase();
+    if (lower.includes("whatsapp") || lower.includes("air ambulance")) {
+      throw new Error(`Forbidden service/channel found in ${post.slug}`);
     }
   }
 
-  // Load .env.local
   const env = Object.fromEntries(
     fs
       .readFileSync(".env.local", "utf8")
@@ -228,23 +236,21 @@ async function main() {
     { auth: { persistSession: false } }
   );
 
-  // Check existing posts before seeding
   const { data: beforeRows, error: beforeErr } = await supabase
     .from("blog_posts")
     .select("slug");
   if (beforeErr) throw beforeErr;
 
   const existingSlugs = new Set((beforeRows || []).map((r) => r.slug));
-  const preservedExisting = [...existingSlugs].filter((s) => !slugSet.has(s));
-  const toInsertNew = all100.filter((p) => !existingSlugs.has(p.slug));
-  const toUpdateExisting = all100.filter((p) => existingSlugs.has(p.slug));
+  const preservedOriginal = [...existingSlugs].filter((s) => !slugSet.has(s));
+  const toInsert = all100.filter((p) => !existingSlugs.has(p.slug));
+  const toUpdate = all100.filter((p) => existingSlugs.has(p.slug));
 
   console.log("BEFORE_TOTAL:", existingSlugs.size);
-  console.log("PRESERVED_ORIGINAL_SLUGS:", preservedExisting);
-  console.log("NEW_POSTS_TO_INSERT:", toInsertNew.length);
-  console.log("EXISTING_SEED_POSTS_TO_UPDATE:", toUpdateExisting.length);
+  console.log("PRESERVED_ORIGINAL_SLUGS:", preservedOriginal);
+  console.log("NEW_TO_INSERT:", toInsert.length);
+  console.log("EXISTING_SEED_TO_UPDATE_IN_PLACE:", toUpdate.length);
 
-  // Batch upsert in chunks of 25 for safety
   const nowIso = new Date().toISOString();
   let upserted = 0;
   for (let i = 0; i < all100.length; i += 25) {
@@ -255,32 +261,28 @@ async function main() {
     const { error } = await supabase
       .from("blog_posts")
       .upsert(chunk, { onConflict: "slug" });
-    if (error) {
-      throw new Error(`Upsert failed at batch ${i}: ${error.message}`);
-    }
+    if (error) throw new Error(`Upsert error at ${i}: ${error.message}`);
     upserted += chunk.length;
   }
 
-  // Verify final counts
   const { data: afterRows, error: afterErr } = await supabase
     .from("blog_posts")
-    .select("slug, category, published");
+    .select("slug, lang, category, published");
   if (afterErr) throw afterErr;
 
-  const totalCount = afterRows.length;
-  const publishedCount = afterRows.filter((r) => r.published).length;
-  const districtCount = afterRows.filter((r) => r.category === "District Ambulance Guide").length;
-  const dhakaCityCount = afterRows.filter((r) => r.category === "Dhaka City Ambulance Guide").length;
-  const otherCount = totalCount - districtCount - dhakaCityCount;
+  const total = afterRows.length;
+  const published = afterRows.filter((r) => r.published).length;
+  const districtBn = afterRows.filter((r) => r.category === "জেলা অ্যাম্বুলেন্স গাইড").length;
+  const dhakaBn = afterRows.filter((r) => r.category === "ঢাকা সিটি অ্যাম্বুলেন্স গাইড").length;
+  const originalOther = total - districtBn - dhakaBn;
 
-  console.log("=== SEED COMPLETE ===");
-  console.log("UPSERTED_COUNT:", upserted);
-  console.log("NEWLY_INSERTED_COUNT:", toInsertNew.length);
-  console.log("TOTAL_POSTS_IN_DB:", totalCount);
-  console.log("TOTAL_PUBLISHED_IN_DB:", publishedCount);
-  console.log("DISTRICT_POSTS:", districtCount);
-  console.log("DHAKA_CITY_POSTS:", dhakaCityCount);
-  console.log("PRESERVED_ORIGINAL_POSTS:", otherCount);
+  console.log("=== BANGLA UPDATE COMPLETE ===");
+  console.log("UPSERTED_SAME_SLUGS:", upserted);
+  console.log("TOTAL_POSTS_IN_DB:", total);
+  console.log("TOTAL_PUBLISHED_IN_DB:", published);
+  console.log("DISTRICT_BN_POSTS:", districtBn);
+  console.log("DHAKA_CITY_BN_POSTS:", dhakaBn);
+  console.log("PRESERVED_ORIGINAL_POSTS:", originalOther);
 }
 
 main().catch((err) => {

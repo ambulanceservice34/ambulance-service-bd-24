@@ -17,14 +17,22 @@ function hashSlug(slug: string): number {
   return h;
 }
 
-export function getBlogMedia(slug: string, title: string, category: string): {
+export function getBlogMedia(
+  slug: string,
+  title: string,
+  category: string,
+  lang: "en" | "bn" = "bn"
+): {
   src: string;
   alt: string;
 } {
   if (slug.includes("freezer")) {
     return {
       src: "/images/freezer-van-01793.jpg",
-      alt: `${title} — Freezer Van and Ambulance Service BD 24`,
+      alt:
+        lang === "bn"
+          ? `${title} — লাশবাহী ফ্রিজিং গাড়ি ও অ্যাম্বুলেন্স সার্ভিস বিডি ২৪`
+          : `${title} — Freezer Van and Ambulance Service BD 24`,
     };
   }
   if (slug.includes("icu-vs-ac")) {
@@ -42,15 +50,22 @@ export function getBlogMedia(slug: string, title: string, category: string): {
 
   const idx = hashSlug(slug) % MEDIA_LIBRARY_BLOG_IMAGES.length;
   const src = MEDIA_LIBRARY_BLOG_IMAGES[idx];
-  const scope =
-    category === "District Ambulance Guide"
-      ? "inter-district ambulance transfer"
-      : category === "Dhaka City Ambulance Guide"
-      ? "Dhaka city emergency ambulance dispatch"
-      : "24/7 ambulance guide";
+
+  if (lang === "bn") {
+    const scopeBn =
+      category === "জেলা অ্যাম্বুলেন্স গাইড"
+        ? "আন্তঃজেলা জরুরি অ্যাম্বুলেন্স ও ফ্রিজিং ভ্যান সেবা"
+        : category === "ঢাকা সিটি অ্যাম্বুলেন্স গাইড"
+        ? "ঢাকা সিটি ২৪/৭ জরুরি অ্যাম্বুলেন্স ডিসপ্যাচ"
+        : "২৪/৭ জরুরি অ্যাম্বুলেন্স গাইড";
+    return {
+      src,
+      alt: `${title} — ${scopeBn} | অ্যাম্বুলেন্স সার্ভিস বিডি ২৪`,
+    };
+  }
 
   return {
     src,
-    alt: `${title} — ${scope} by Ambulance Service BD 24`,
+    alt: `${title} — 24/7 ambulance guide by Ambulance Service BD 24`,
   };
 }
