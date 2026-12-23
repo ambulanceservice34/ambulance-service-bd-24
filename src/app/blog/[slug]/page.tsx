@@ -275,8 +275,16 @@ export default async function BlogDetailPage({
           )}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <CallCtaButton />
-          <BookNowCtaButton />
+          <CallCtaButton
+            label={
+              isBn
+                ? `কল করুন ${cms.settings.phone_display} (২৪/৭)`
+                : `Call ${cms.settings.phone_display} - 24/7`
+            }
+          />
+          <BookNowCtaButton
+            label={isBn ? "এখনই অ্যাম্বুলেন্স বুকিং করুন" : "Book an ambulance now"}
+          />
         </div>
       </div>
     </article>
