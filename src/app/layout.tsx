@@ -72,7 +72,28 @@ export default async function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${hindSiliguri.variable} ${archivo.variable}`}
     >
+      <head>
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-M9D7BRJ5"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-page text-body antialiased">
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-M9D7BRJ5"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         <CmsProvider data={cms}>
           <LanguageProvider>
             <PublicShell>{children}</PublicShell>
