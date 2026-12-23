@@ -35,6 +35,9 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/",
     },
+    verification: {
+      google: "ZEt4RPHIWe5ufRk93HHX0AgNlfZQVbLMofqUDjapw_c",
+    },
     title: {
       default: cms.settings.seo_title,
       template: `%s | ${cms.settings.brand_name_en}`,
